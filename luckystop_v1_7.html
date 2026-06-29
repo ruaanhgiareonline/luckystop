@@ -1,0 +1,3035 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LuckyStop v1.5 - Video Random Tương Tác</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&family=Anton&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f13;--bg2:#1a1a24;--bg3:#22222f;--bg4:#2a2a3a;
+  --accent:#a855f7;--accent2:#7c3aed;--accentg:#22d3ee;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --border:#2d2d42;--border2:#3d3d55;
+  --danger:#ef4444;--success:#22c55e;--warn:#f59e0b;
+  --sidebar:240px;--panel:320px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Montserrat',sans-serif;font-size:13px;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+.topbar{height:46px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:8px;flex-shrink:0;z-index:100}
+.logo{font-weight:800;font-size:15px;color:var(--accent);letter-spacing:-0.5px;display:flex;align-items:center;gap:6px}
+.logo .ver{background:var(--bg4);color:var(--text2);border-radius:6px;padding:2px 7px;font-size:9px}
+.project-name{background:none;border:1px solid var(--border2);color:var(--text);padding:4px 10px;border-radius:6px;font-size:12px;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px}
+.project-name:hover{border-color:var(--accent)}
+.btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:5px 12px;border-radius:7px;cursor:pointer;font-size:12px;font-family:inherit;display:flex;align-items:center;gap:5px;transition:all .15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn-primary{background:var(--accent2);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent);color:#fff}
+.btn-sm{padding:3px 8px;font-size:11px}
+.autosave{font-size:11px;color:var(--success);display:flex;align-items:center;gap:4px}
+.main{display:flex;flex:1;overflow:hidden}
+.sidebar{width:var(--sidebar);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-nav{padding:8px;padding-top:12px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--text2);margin-bottom:2px;transition:all .15s}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:linear-gradient(135deg,rgba(168,85,247,.2),rgba(124,58,237,.15));color:var(--accent);border:1px solid rgba(168,85,247,.3)}
+.nav-num{width:20px;height:20px;border-radius:50%;background:var(--bg4);font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.nav-item.active .nav-num{background:var(--accent);color:#fff}
+.nav-label{font-size:12px;font-weight:600;flex:1}
+.sidebar-footer{margin-top:auto;padding:12px;border-top:1px solid var(--border)}
+.hint{font-size:11px;color:var(--text3);line-height:1.5}
+.panels{display:flex;flex:1;overflow:hidden}
+.panel{background:var(--bg2);border-right:1px solid var(--border);width:var(--panel);flex-shrink:0;display:flex;flex-direction:column;overflow:hidden}
+.panel.hidden{display:none!important}
+.panel-header{padding:12px 14px 8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-shrink:0}
+.panel-title{font-weight:700;font-size:13px;flex:1}
+.panel-body{flex:1;overflow-y:auto;padding:10px}
+.panel-body::-webkit-scrollbar{width:4px}
+.panel-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.preview-area{flex:1;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.preview-topbar{padding:8px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-shrink:0}
+.preview-label{font-weight:700;font-size:12px;color:var(--text2)}
+.ratio-select{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:3px 8px;border-radius:6px;font-size:11px;font-family:inherit;cursor:pointer}
+.preview-center{flex:1;display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden}
+.canvas-wrapper{position:relative;background:#000;border-radius:10px;overflow:hidden;box-shadow:0 0 40px rgba(168,85,247,.2)}
+#previewCanvas{display:block}
+.preview-controls{padding:8px 14px;border-top:1px solid var(--border);flex-shrink:0}
+.timeline-bar{display:flex;align-items:center;gap:8px;margin-bottom:0}
+.time-display{font-size:11px;color:var(--text2);white-space:nowrap;min-width:90px}
+.progress-track{flex:1;height:6px;background:var(--bg4);border-radius:4px;cursor:pointer;position:relative}
+.progress-fill{height:100%;background:var(--accent);border-radius:4px;pointer-events:none}
+.vol-icon{color:var(--text2);font-size:14px;cursor:pointer}
+.play-btn{width:32px;height:32px;border-radius:50%;background:var(--accent);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.play-btn:hover{background:var(--accent2)}
+.timeline-panel{height:150px;background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0;display:flex;flex-direction:column}
+.tl-ruler-row{display:flex;align-items:center;height:18px;border-bottom:1px solid var(--border);flex-shrink:0}
+.tl-row-label{width:70px;flex-shrink:0;font-size:10px;color:var(--text3);padding:0 8px;font-weight:700;text-align:right}
+.tl-ruler{flex:1;position:relative;height:18px;overflow:hidden}
+.tl-rows{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.tl-row{display:flex;height:44px;border-bottom:1px solid var(--border);align-items:center}
+.tl-track{flex:1;height:34px;position:relative;overflow:hidden}
+.field{margin-bottom:10px}
+.field-label{font-size:11px;color:var(--text2);margin-bottom:4px;font-weight:600}
+.field-row{display:flex;align-items:center;gap:6px}
+input[type=text],input[type=number],select,textarea{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:5px 8px;border-radius:6px;font-size:12px;font-family:inherit;width:100%}
+input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+textarea{resize:vertical;min-height:90px;line-height:1.5}
+input[type=range]{-webkit-appearance:none;height:4px;background:var(--bg4);border-radius:4px;cursor:pointer;flex:1}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--accent);border-radius:50%;cursor:pointer}
+input[type=color]{width:32px;height:26px;padding:1px;border-radius:4px;border:1px solid var(--border2);background:var(--bg3);cursor:pointer}
+.checkbox-row{display:flex;align-items:center;gap:6px;margin-bottom:5px;cursor:pointer}
+.checkbox-row input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px}
+.radio-row{display:flex;align-items:center;gap:6px;margin-bottom:5px;cursor:pointer;font-size:12px}
+.radio-row input[type=radio]{accent-color:var(--accent)}
+.range-with-val{display:flex;align-items:center;gap:8px}
+.range-val{font-size:11px;color:var(--accent);font-weight:700;min-width:36px;text-align:right}
+.img-list{display:flex;flex-direction:column;gap:6px}
+.img-item{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:8px;display:flex;gap:8px;align-items:flex-start}
+.img-item:hover{border-color:var(--border)}
+.img-thumb{width:52px;height:52px;object-fit:cover;border-radius:6px;flex-shrink:0;background:var(--bg4)}
+.img-info{flex:1;min-width:0}
+.img-name{font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px;color:var(--text)}
+.img-setting-row{display:flex;align-items:center;gap:4px;margin-bottom:4px;flex-wrap:wrap}
+.icon-btn{width:22px;height:22px;border-radius:5px;background:var(--bg4);border:none;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.icon-btn:hover{background:var(--border2);color:var(--text)}
+.icon-btn.del:hover{background:rgba(239,68,68,.2);color:var(--danger)}
+.drag-handle{color:var(--text3);cursor:grab;padding:2px;font-size:16px;line-height:1;user-select:none;flex-shrink:0}
+.upload-zone{border:2px dashed var(--border2);border-radius:10px;padding:16px;text-align:center;cursor:pointer;color:var(--text3);transition:all .2s;margin-bottom:10px}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--accent);color:var(--accent);background:rgba(168,85,247,.05)}
+.upload-zone p{font-size:11px}
+.section-title{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;display:flex;align-items:center;gap:6px;margin-top:4px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.word-tag{padding:2px 7px;border-radius:5px;font-size:12px;font-weight:700;display:inline-block}
+.word-tag.correct{border:1px solid var(--success);background:rgba(34,197,94,.1);color:var(--success)}
+.word-tag.wrong{border:1px solid var(--danger);background:rgba(239,68,68,.1);color:var(--danger)}
+.word-tag.added{border:1px solid var(--warn);background:rgba(245,158,11,.1);color:var(--warn)}
+.ratio-bars{display:flex;flex-direction:column;gap:6px}
+.ratio-bar-row{display:flex;align-items:center;gap:6px}
+.ratio-name{font-size:10px;color:var(--text2);width:80px;flex-shrink:0}
+.ratio-input{width:46px;flex-shrink:0}
+.ratio-bar-bg{flex:1;height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.ratio-bar-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .2s}
+.ratio-total{font-size:11px;padding:4px 8px;border-radius:5px;display:inline-flex;align-items:center;gap:4px;margin-top:6px}
+.ratio-total.ok{background:rgba(34,197,94,.15);color:var(--success)}
+.ratio-total.bad{background:rgba(239,68,68,.15);color:var(--danger)}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto}
+.tab{padding:7px 10px;cursor:pointer;font-size:10px;font-weight:700;color:var(--text3);border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
+.tab:hover{color:var(--text2)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.preset-card{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:10px;cursor:pointer;text-align:center;transition:all .15s}
+.preset-card:hover{border-color:var(--accent);background:rgba(168,85,247,.08)}
+.preset-icon{font-size:20px;margin-bottom:3px}
+.preset-name{font-size:10px;font-weight:700;color:var(--text2)}
+.font-preview{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:10px;text-align:center;min-height:56px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.export-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}
+.export-opt{background:var(--bg3);border:2px solid var(--border2);border-radius:8px;padding:7px;text-align:center;cursor:pointer;transition:all .15s}
+.export-opt:hover,.export-opt.selected{border-color:var(--accent);background:rgba(168,85,247,.1)}
+.export-opt .elabel{font-size:9px;color:var(--text3);margin-bottom:2px}
+.export-opt .evalue{font-size:11px;font-weight:700}
+.progress-wrap{background:var(--bg3);border-radius:8px;overflow:hidden;height:8px}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:8px;transition:width .1s}
+.notif{position:fixed;top:54px;right:16px;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:10px 16px;font-size:12px;z-index:9999;animation:slideIn .2s ease;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+.notif.success{border-color:var(--success);color:var(--success)}
+.notif.error{border-color:var(--danger);color:var(--danger)}
+@keyframes slideIn{from{transform:translateX(20px);opacity:0}to{transform:none;opacity:1}}
+.badge{font-size:10px;padding:1px 6px;border-radius:4px;font-weight:700}
+.badge-purple{background:rgba(168,85,247,.2);color:var(--accent)}
+.color-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.flex{display:flex}.flex-1{flex:1}.gap4{gap:4px}.gap6{gap:6px}.gap8{gap:8px}
+.items-center{align-items:center}
+.mt4{margin-top:4px}.mt8{margin-top:8px}.mb4{margin-bottom:4px}
+.text-sm{font-size:11px}.text-muted{color:var(--text2)}.text-xs{font-size:10px}
+.w-full{width:100%}
+.panel-right{width:260px}
+/* IMG dur toggle */
+.dur-fixed-inputs{display:none}.dur-random-inputs{display:flex;align-items:center;gap:3px}
+.dur-mode-fixed .dur-fixed-inputs{display:flex;align-items:center;gap:4px}
+.dur-mode-fixed .dur-random-inputs{display:none}
+/* Wrong phrases manual */
+.wrong-phrase-box{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.25);border-radius:8px;padding:10px;margin-top:10px}
+.wrong-phrase-box .section-title{color:var(--danger)}
+.wrong-pct-row{display:flex;align-items:center;gap:6px;margin:6px 0}
+.wrong-pct-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.12);color:var(--danger);white-space:nowrap}
+.apply-wrong-btn{background:var(--danger);border:none;color:#fff;padding:5px 12px;border-radius:7px;cursor:pointer;font-size:12px;font-family:inherit;font-weight:700;width:100%;margin-top:6px;transition:opacity .15s}
+.apply-wrong-btn:hover{opacity:.85}
+.wrong-status{font-size:10px;color:var(--text3);margin-top:4px;min-height:14px}
+
+/* ===================== MOBILE RESPONSIVE ===================== */
+/* Mobile bottom nav */
+.mobile-bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg2);border-top:1px solid var(--border);z-index:200;flex-direction:row;align-items:stretch}
+.mob-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--text3);font-size:9px;font-weight:700;padding:4px 2px;border:none;background:none;font-family:inherit;transition:color .15s;-webkit-tap-highlight-color:transparent}
+.mob-nav-item .mob-icon{font-size:18px;line-height:1}
+.mob-nav-item.active{color:var(--accent)}
+.mob-nav-item.active .mob-icon{filter:drop-shadow(0 0 4px var(--accent))}
+
+/* Mobile preview floating button */
+.mob-preview-fab{display:none;position:fixed;right:14px;bottom:70px;z-index:190;width:52px;height:52px;border-radius:50%;background:var(--accent);border:none;color:#fff;font-size:22px;cursor:pointer;box-shadow:0 4px 16px rgba(168,85,247,.5);align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+
+/* Mobile canvas modal */
+.mob-canvas-modal{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.92);flex-direction:column;align-items:center;justify-content:flex-start;padding-top:0}
+.mob-canvas-modal.open{display:flex}
+.mob-canvas-topbar{width:100%;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:10px 14px;gap:10px;flex-shrink:0}
+.mob-canvas-close{background:var(--bg4);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+.mob-canvas-center{flex:1;display:flex;align-items:center;justify-content:center;padding:12px;width:100%}
+.mob-canvas-controls{width:100%;background:var(--bg2);border-top:1px solid var(--border);padding:10px 14px;flex-shrink:0}
+.mob-tl{width:100%;height:6px;background:var(--bg4);border-radius:3px;cursor:pointer;position:relative;margin:8px 0}
+.mob-tl-fill{height:100%;background:var(--accent);border-radius:3px;pointer-events:none}
+.mob-ctrl-row{display:flex;align-items:center;gap:10px}
+.mob-play-btn{width:44px;height:44px;border-radius:50%;background:var(--accent);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+
+/* Mobile topbar simplify */
+.mob-hide{display:none!important}
+.mob-topbar-right{display:flex;gap:6px;align-items:center}
+
+/* Mobile panel fullscreen */
+@media(max-width:768px){
+  body{overflow:hidden;height:100dvh}
+  .topbar{padding:0 10px;height:44px;gap:6px}
+  .topbar .btn:not(.btn-primary){display:none}
+  .mob-hide-desktop{display:none}
+  .logo .ver{display:none}
+  .autosave{font-size:10px}
+  .mob-menu-btn{display:flex!important}
+  /* hide desktop elements */
+  .sidebar{display:none!important}
+  .panel-right{display:none!important}
+  .preview-area{display:none!important}
+  /* panels become fullscreen */
+  .panels{flex-direction:column;flex:1;overflow:hidden}
+  .panel{width:100%!important;border-right:none;border-bottom:none;height:100%}
+  .panel.hidden{display:none!important}
+  /* bottom nav visible */
+  .mobile-bottom-nav{display:flex}
+  .mob-preview-fab{display:flex}
+  #mobMasterFab{display:flex}
+  /* give bottom nav space */
+  .main{height:calc(100dvh - 44px - 56px);overflow:hidden}
+  .panels{height:100%}
+  /* touch-friendly inputs */
+  input[type=text],input[type=number],select,textarea{font-size:16px!important;padding:8px 10px!important}
+  .btn{padding:8px 14px;font-size:13px}
+  .btn-sm{padding:6px 10px;font-size:12px}
+  .icon-btn{width:34px;height:34px;font-size:16px}
+  input[type=range]{height:6px}
+  input[type=range]::-webkit-slider-thumb{width:22px;height:22px}
+  .checkbox-row input[type=checkbox]{width:18px;height:18px}
+  .radio-row input[type=radio]{width:18px;height:18px}
+  .checkbox-row,.radio-row{padding:4px 0;font-size:13px}
+  .field-label{font-size:12px}
+  .panel-body{padding:12px}
+  .tabs{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tab{padding:10px 12px;font-size:11px}
+  /* upload zone bigger on mobile */
+  .upload-zone{padding:24px 16px}
+  /* img list touch */
+  .img-item{padding:10px;gap:10px}
+  .img-thumb{width:60px;height:60px}
+  .img-info select,.img-info input{font-size:13px!important}
+  /* ratio bars */
+  .ratio-input{width:52px!important}
+  /* section titles */
+  .section-title{font-size:11px;margin-top:8px}
+  /* export grid */
+  .export-grid{grid-template-columns:1fr 1fr}
+  /* notif bottom */
+  .notif{top:auto;bottom:70px;right:10px;left:10px;text-align:center}
+  /* topbar mobile */
+  .topbar .autosave{display:none}
+  /* apply-wrong-btn */
+  .apply-wrong-btn{padding:10px 12px;font-size:13px}
+  /* wrong phrase box */
+  .wrong-phrase-box{padding:12px}
+}
+/* Mobile menu overlay (for topbar actions on mobile) */
+.mob-action-sheet{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.6);align-items:flex-end}
+.mob-action-sheet.open{display:flex}
+.mob-action-sheet-inner{width:100%;background:var(--bg2);border-radius:16px 16px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.mob-action-item{display:flex;align-items:center;gap:12px;padding:13px 6px;border-bottom:1px solid var(--border);cursor:pointer;font-size:14px;color:var(--text);-webkit-tap-highlight-color:transparent}
+.mob-action-item:last-child{border-bottom:none}
+.mob-action-icon{font-size:20px;width:28px;text-align:center}
+.mob-action-title{font-size:14px;font-weight:600}
+/* safe area for iPhone home bar */
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  .mobile-bottom-nav{padding-bottom:env(safe-area-inset-bottom);height:calc(56px + env(safe-area-inset-bottom))}
+  @media(max-width:768px){
+    .main{height:calc(100dvh - 44px - 56px - env(safe-area-inset-bottom))}
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">🎰 LuckyStop <span class="ver">v1.5</span></div>
+  <div style="width:1px;height:20px;background:var(--border);margin:0 4px" class="mob-hide"></div>
+  <div class="project-name" onclick="promptProjectName()" style="max-width:140px;overflow:hidden">
+    <span id="projectNameDisplay" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Video Tài Lộc 01</span>
+    <span style="font-size:10px;color:var(--text3)">✏️</span>
+  </div>
+  <div class="autosave" id="autosaveStatus"><span>●</span> Đã lưu</div>
+  <div style="flex:1"></div>
+  <button class="btn" onclick="undoAction()">↩ Hoàn tác</button>
+  <button class="btn" onclick="redoAction()">↪ Làm lại</button>
+  <button class="btn" onclick="saveProject()">💾 Lưu dự án</button>
+  <button class="btn" onclick="loadProjectFile()">📂 Tải dự án</button>
+  <button class="btn btn-primary" onclick="switchPanel('export')">▶ Xuất video</button>
+  <!-- Mobile: menu button -->
+  <button class="btn btn-sm" id="mobMenuBtn" onclick="openMobActionSheet()" style="display:none">☰</button>
+  <input type="file" id="loadProjectInput" accept=".json" style="display:none" onchange="loadProjectData(event)">
+</div>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-nav">
+      <div class="nav-item active" id="nav-scenes" onclick="switchPanel('scenes')">
+        <div class="nav-num">1</div><div class="nav-label">Ảnh / Scene</div>
+        <span class="badge badge-purple" id="sceneCount">0</span>
+      </div>
+      <div class="nav-item" id="nav-text" onclick="switchPanel('text')">
+        <div class="nav-num">2</div><div class="nav-label">Chữ & Random</div>
+      </div>
+      <div class="nav-item" id="nav-style" onclick="switchPanel('style')">
+        <div class="nav-num">3</div><div class="nav-label">Hiệu ứng & Vị trí</div>
+      </div>
+      <div class="nav-item" id="nav-audio" onclick="switchPanel('audio')">
+        <div class="nav-num">4</div><div class="nav-label">Âm thanh</div>
+      </div>
+      <div class="nav-item" id="nav-preset" onclick="switchPanel('preset')">
+        <div class="nav-num">5</div><div class="nav-label">Preset</div>
+      </div>
+      <div class="nav-item" id="nav-export" onclick="switchPanel('export')">
+        <div class="nav-num">6</div><div class="nav-label">Xuất video</div>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="hint">💡 Nhấn <b style="color:var(--accent)">Space</b> để play/pause</div>
+      <div class="hint" style="margin-top:4px">Thời gian: <b id="totalDurDisplay" style="color:var(--accent)">0.0s</b></div>
+      <div class="hint">Số đoạn chữ: <b id="totalSlotsDisplay" style="color:var(--accentg)">0</b></div>
+    </div>
+  </div>
+
+  <div class="panels">
+    <!-- PANEL 1: SCENES -->
+    <div class="panel" id="panel-scenes">
+      <div class="panel-header">
+        <span class="panel-title">🖼 Ảnh / Scene</span>
+        <button class="btn btn-sm btn-primary" onclick="document.getElementById('imgUpload').click()">+ Thêm ảnh</button>
+        <input type="file" id="imgUpload" accept="image/*" multiple style="display:none" onchange="handleImgUpload(event)">
+      </div>
+      <div class="panel-body">
+        <div class="upload-zone" id="dropZone" onclick="document.getElementById('imgUpload').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:26px;height:26px;margin:0 auto 6px;display:block;opacity:.4"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M14 8h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <p>Kéo thả ảnh vào đây hoặc nhấn để chọn</p>
+          <p style="color:var(--text3);margin-top:2px;font-size:10px">JPG, PNG, WEBP</p>
+        </div>
+
+        <div class="section-title">Cài đặt thời gian ảnh</div>
+        <div style="background:var(--bg3);border-radius:8px;padding:10px;margin-bottom:10px">
+          <div class="radio-row" style="margin-bottom:8px">
+            <input type="radio" name="globalDurMode" id="gDurFixed" value="fixed" onchange="globalDurModeChange()">
+            <label for="gDurFixed" style="font-size:12px">Cố định:</label>
+            <input type="number" id="gFixedDur" value="2" min="0.1" max="20" step="0.1" style="width:60px" oninput="applyGlobalDur()">
+            <span style="font-size:11px;color:var(--text2)">giây</span>
+          </div>
+          <div class="radio-row">
+            <input type="radio" name="globalDurMode" id="gDurRandom" value="random" checked onchange="globalDurModeChange()">
+            <label for="gDurRandom" style="font-size:12px">Random từ:</label>
+            <input type="number" id="gRndMin" value="1.0" min="0.1" max="10" step="0.1" style="width:55px" oninput="applyGlobalDur()">
+            <span style="font-size:11px;color:var(--text2)">đến</span>
+            <input type="number" id="gRndMax" value="2.5" min="0.1" max="20" step="0.1" style="width:55px" oninput="applyGlobalDur()">
+            <span style="font-size:11px;color:var(--text2)">giây</span>
+          </div>
+          <button class="btn btn-sm w-full" style="margin-top:8px" onclick="applyGlobalDurToAll()">↓ Áp dụng cho tất cả ảnh</button>
+        </div>
+
+        <!-- TIMING MASTER PANEL -->
+        <div class="section-title">⏱ So sánh & Chọn Master</div>
+        <div id="timingMasterPanel" style="background:var(--bg3);border-radius:8px;padding:10px;margin-bottom:10px">
+
+          <!-- Nút chọn master -->
+          <div style="font-size:10px;color:var(--text3);margin-bottom:6px;text-align:center">Chọn nguồn thời gian chính:</div>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <button id="masterImgBtn" onclick="setMaster('image')" style="flex:1;padding:8px 4px;border-radius:7px;border:2px solid var(--warn);background:var(--warn);color:#000;font-weight:800;font-size:11px;cursor:pointer;line-height:1.3">🖼 ẢNH<br><span style="font-size:9px;font-weight:400">làm chính</span></button>
+            <button id="masterTextBtn" onclick="setMaster('text')" style="flex:1;padding:8px 4px;border-radius:7px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-weight:800;font-size:11px;cursor:pointer;line-height:1.3">📝 CHỮ<br><span style="font-size:9px;font-weight:400">làm chính</span></button>
+          </div>
+
+          <!-- Bảng so sánh trước/sau -->
+          <div style="font-size:10px;font-weight:700;color:var(--text2);margin-bottom:5px;letter-spacing:.5px">📊 THỐNG KÊ TRƯỚC / SAU</div>
+          <div style="background:var(--bg2);border-radius:7px;overflow:hidden;font-size:10px">
+            <!-- Header -->
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--bg1)">
+              <div style="padding:5px 6px;color:var(--text3);font-weight:600"></div>
+              <div style="padding:5px 6px;color:var(--warn);font-weight:700;text-align:center">🖼 ẢNH</div>
+              <div style="padding:5px 6px;color:var(--accent);font-weight:700;text-align:center">📝 CHỮ</div>
+            </div>
+            <!-- Số lượng -->
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--border)">
+              <div style="padding:5px 6px;color:var(--text3)">Số lượng</div>
+              <div style="padding:5px 6px;text-align:center;font-weight:700;color:var(--warn)" id="st-img-count">0 ảnh</div>
+              <div style="padding:5px 6px;text-align:center;font-weight:700;color:var(--accent)" id="st-txt-count">0 đoạn</div>
+            </div>
+            <!-- Thời gian gốc -->
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--border);background:rgba(255,255,255,.02)">
+              <div style="padding:5px 6px;color:var(--text3)">TG gốc</div>
+              <div style="padding:5px 6px;text-align:center;font-weight:700;color:var(--warn)" id="st-img-orig">0.0s</div>
+              <div style="padding:5px 6px;text-align:center;font-weight:700;color:var(--accent)" id="st-txt-orig">0.0s</div>
+            </div>
+            <!-- Sau khi áp master -->
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--border)">
+              <div style="padding:5px 6px;color:var(--text3)">Sau master</div>
+              <div style="padding:5px 6px;text-align:center;font-weight:700" id="st-img-after">—</div>
+              <div style="padding:5px 6px;text-align:center;font-weight:700" id="st-txt-after">—</div>
+            </div>
+            <!-- Hành động -->
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--border);background:rgba(255,255,255,.02)">
+              <div style="padding:5px 6px;color:var(--text3)">Xử lý</div>
+              <div style="padding:5px 6px;text-align:center;font-size:9px;line-height:1.4" id="st-img-action">—</div>
+              <div style="padding:5px 6px;text-align:center;font-size:9px;line-height:1.4" id="st-txt-action">—</div>
+            </div>
+          </div>
+
+          <!-- Video final -->
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:7px;background:var(--bg2);border-radius:6px;padding:6px 10px">
+            <span style="font-size:10px;color:var(--text3)">🎬 Video cuối:</span>
+            <span style="font-size:16px;font-weight:800;color:var(--accentg)" id="st-final-dur">0.0s</span>
+            <span style="font-size:10px;color:var(--text3)" id="st-final-note"></span>
+          </div>
+        </div>
+
+        <div class="section-title">Hiệu ứng chuyển cảnh</div>
+        <div class="field">
+          <div class="field-row gap6">
+            <select id="globalTrans" style="flex:1" onchange="applyGlobalTransToAll()">
+              <option value="random">🎲 Random</option>
+              <option value="fade">Fade</option>
+              <option value="zoom">Zoom</option>
+              <option value="slideleft">Slide Left</option>
+              <option value="slideright">Slide Right</option>
+              <option value="flash">Flash</option>
+              <option value="blur">Blur</option>
+            </select>
+            <input type="number" id="globalTransDur" value="0.5" min="0.1" max="1.5" step="0.1" style="width:55px" oninput="applyGlobalTransToAll()">
+            <span class="text-sm text-muted">s</span>
+          </div>
+        </div>
+
+        <div class="section-title">Danh sách ảnh <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">(kéo thả sắp xếp)</span></div>
+        <div class="img-list" id="imgList"></div>
+      </div>
+    </div>
+
+    <!-- PANEL 2: TEXT -->
+    <div class="panel hidden" id="panel-text">
+      <div class="panel-header"><span class="panel-title">📝 Chữ & Random</span></div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'tab-words')">Câu đúng</div>
+        <div class="tab" onclick="switchTab(this,'tab-wrong')">Kiểu sai</div>
+        <div class="tab" onclick="switchTab(this,'tab-ratio')">Tỷ lệ</div>
+        <div class="tab" onclick="switchTab(this,'tab-speed')">Tốc độ</div>
+        <div class="tab" onclick="switchTab(this,'tab-slotlist')">Danh sách</div>
+      </div>
+      <div class="panel-body">
+        <div id="tab-words">
+          <div class="field">
+            <div class="field-label">Danh sách câu đúng <span style="color:var(--text3);font-weight:400">(1 câu / 1 dòng)</span></div>
+            <textarea id="correctPhrases" rows="8" placeholder="Tiền vào như nước&#10;May mắn tới&#10;Tài lộc đầy nhà">Tiền vào như nước
+May mắn tới
+Tài lộc đầy nhà
+Vạn sự hanh thông
+Phúc lộc dồi dào</textarea>
+            <div class="text-xs text-muted mt4" id="phraseCount">5/100 câu</div>
+          </div>
+
+          <!-- WRONG PHRASES MANUAL INPUT -->
+          <div class="wrong-phrase-box">
+            <div class="section-title" style="color:var(--danger);margin-top:0">❌ Câu sai thủ công <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">(tùy chọn)</span></div>
+            <div style="font-size:10px;color:var(--text3);margin-bottom:5px">Nhập các câu sai cụ thể bạn muốn xuất hiện trong video (1 câu / 1 dòng). Để trống = dùng câu sai tự động.</div>
+            <textarea id="wrongPhrases" rows="5" placeholder="Tiền ra như nước&#10;Xui xẻo đến nhà&#10;Tài lộc rời xa"></textarea>
+            <div class="text-xs text-muted mt4" id="wrongPhraseCount">0 câu sai</div>
+            <div class="wrong-pct-row">
+              <span class="wrong-pct-tag">❌ Sai</span>
+              <input type="range" id="wrongManualPct" min="0" max="100" value="50" oninput="updateWrongPctDisplay()">
+              <span class="range-val" id="wrongManualPctVal">50%</span>
+              <span class="wrong-pct-tag" style="border-color:rgba(168,85,247,.4);background:rgba(168,85,247,.12);color:var(--accent)">🔀 Tự động</span>
+            </div>
+            <div style="font-size:10px;color:var(--text3);margin-bottom:2px">
+              Tỷ lệ <b style="color:var(--danger)" id="wrongManualPctLabel">50%</b> câu sai thủ công /
+              <b style="color:var(--accent)" id="wrongAutoPctLabel">50%</b> câu sai tự động
+            </div>
+            <button class="apply-wrong-btn" onclick="applyWrongPhrases()">⚡ Áp dụng câu sai vào video</button>
+            <div class="wrong-status" id="wrongApplyStatus"></div>
+          </div>
+
+          <div class="section-title" style="margin-top:12px">Số lần lặp chữ</div>
+          <div class="field">
+            <div class="field-row gap6">
+              <span class="text-sm text-muted">Tổng số đoạn chữ:</span>
+              <input type="number" id="loopCount" value="30" min="5" max="500" style="width:70px" oninput="scheduleGenerate()">
+              <span class="text-sm text-muted">đoạn</span>
+            </div>
+            <div class="text-xs text-muted mt4">Mỗi đoạn chữ thay đổi theo tốc độ cài ở tab "Tốc độ"</div>
+          </div>
+        </div>
+
+        <div id="tab-wrong" class="hidden">
+          <div class="section-title">Kiểu hiển thị SAI</div>
+          <div class="checkbox-row"><label><input type="checkbox" id="w-missing" checked> Thiếu chữ</label></div>
+          <div class="checkbox-row"><label><input type="checkbox" id="w-extra" checked> Thừa chữ</label></div>
+          <div class="checkbox-row"><label><input type="checkbox" id="w-swap" checked> Đổi vị trí</label></div>
+          <div class="checkbox-row"><label><input type="checkbox" id="w-blur2" checked> Mất nét (dấu _)</label></div>
+          <div class="checkbox-row"><label><input type="checkbox" id="w-near" checked> Gần đúng</label></div>
+
+          <!-- Nhầm nhận thức (Perception Trap) -->
+          <div class="checkbox-row" style="margin-top:2px">
+            <label style="display:flex;align-items:center;gap:6px;width:100%">
+              <input type="checkbox" id="w-perception" checked onchange="togglePerceptionSub()">
+              <span style="color:var(--accent);font-weight:700">Nhầm nhận thức</span>
+            </label>
+          </div>
+          <div id="perception-sub" style="margin-left:24px;overflow:hidden;transition:max-height .3s ease,opacity .3s ease;max-height:600px;opacity:1">
+            <div style="font-size:10px;color:var(--text3);margin-bottom:6px">Bật/tắt + điều chỉnh tỷ lệ từng kiểu (tổng không cần = 100%, tự cân bằng)</div>
+            <div class="checkbox-row" style="align-items:center;gap:4px">
+              <input type="checkbox" id="pt-semantic" checked onchange="updatePerceptionWeightsFromUI()">
+              <span style="flex:1;min-width:80px">Lệch nghĩa</span>
+              <input type="range" id="pw-semantic" min="1" max="50" value="20" style="flex:2" oninput="document.getElementById('pwv-semantic').textContent=this.value;updatePerceptionWeightsFromUI()">
+              <span id="pwv-semantic" style="min-width:26px;font-size:10px;color:var(--accent);text-align:right">20</span>
+            </div>
+            <div class="checkbox-row" style="align-items:center;gap:4px">
+              <input type="checkbox" id="pt-prediction" checked onchange="updatePerceptionWeightsFromUI()">
+              <span style="flex:1;min-width:80px">Bẫy dự đoán</span>
+              <input type="range" id="pw-prediction" min="1" max="50" value="20" style="flex:2" oninput="document.getElementById('pwv-prediction').textContent=this.value;updatePerceptionWeightsFromUI()">
+              <span id="pwv-prediction" style="min-width:26px;font-size:10px;color:var(--accent);text-align:right">20</span>
+            </div>
+            <div class="checkbox-row" style="align-items:center;gap:4px">
+              <input type="checkbox" id="pt-hybrid" checked onchange="updatePerceptionWeightsFromUI()">
+              <span style="flex:1;min-width:80px">Trộn câu</span>
+              <input type="range" id="pw-hybrid" min="1" max="50" value="15" style="flex:2" oninput="document.getElementById('pwv-hybrid').textContent=this.value;updatePerceptionWeightsFromUI()">
+              <span id="pwv-hybrid" style="min-width:26px;font-size:10px;color:var(--accent);text-align:right">15</span>
+            </div>
+            <div class="checkbox-row" style="align-items:center;gap:4px">
+              <input type="checkbox" id="pt-rhythm" checked onchange="updatePerceptionWeightsFromUI()">
+              <span style="flex:1;min-width:80px">Bẫy nhịp</span>
+              <input type="range" id="pw-rhythm" min="1" max="50" value="15" style="flex:2" oninput="document.getElementById('pwv-rhythm').textContent=this.value;updatePerceptionWeightsFromUI()">
+              <span id="pwv-rhythm" style="min-width:26px;font-size:10px;color:var(--accent);text-align:right">15</span>
+            </div>
+            <div class="checkbox-row" style="align-items:center;gap:4px">
+              <input type="checkbox" id="pt-twist" checked onchange="updatePerceptionWeightsFromUI()">
+              <span style="flex:1;min-width:80px">Cuối bất ngờ</span>
+              <input type="range" id="pw-twist" min="1" max="50" value="10" style="flex:2" oninput="document.getElementById('pwv-twist').textContent=this.value;updatePerceptionWeightsFromUI()">
+              <span id="pwv-twist" style="min-width:26px;font-size:10px;color:var(--accent);text-align:right">10</span>
+            </div>
+            <div class="checkbox-row" style="align-items:center;gap:4px">
+              <input type="checkbox" id="pt-opposite" checked onchange="updatePerceptionWeightsFromUI()">
+              <span style="flex:1;min-width:80px">Đối nghĩa</span>
+              <input type="range" id="pw-opposite" min="1" max="50" value="10" style="flex:2" oninput="document.getElementById('pwv-opposite').textContent=this.value;updatePerceptionWeightsFromUI()">
+              <span id="pwv-opposite" style="min-width:26px;font-size:10px;color:var(--accent);text-align:right">10</span>
+            </div>
+            <div class="checkbox-row" style="align-items:center;gap:4px">
+              <input type="checkbox" id="pt-emotion" checked onchange="updatePerceptionWeightsFromUI()">
+              <span style="flex:1;min-width:80px">Hài hước</span>
+              <input type="range" id="pw-emotion" min="1" max="50" value="10" style="flex:2" oninput="document.getElementById('pwv-emotion').textContent=this.value;updatePerceptionWeightsFromUI()">
+              <span id="pwv-emotion" style="min-width:26px;font-size:10px;color:var(--accent);text-align:right">10</span>
+            </div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:10px 0">
+          <div class="section-title">Minh hoạ kiểu sai</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div>
+              <div class="text-xs text-muted mb4">Thiếu chữ</div>
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <span class="word-tag correct">Tiền</span><span class="word-tag correct">Vào</span>
+                <span class="word-tag wrong" style="opacity:.3">Như</span><span class="word-tag correct">Nước</span>
+              </div>
+            </div>
+            <div>
+              <div class="text-xs text-muted mb4">Thừa chữ</div>
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <span class="word-tag correct">Tiền</span><span class="word-tag correct">Vào</span>
+                <span class="word-tag correct">Như</span><span class="word-tag correct">Nước</span>
+                <span class="word-tag added">Mưa</span>
+              </div>
+            </div>
+            <div>
+              <div class="text-xs text-muted mb4">Đổi vị trí</div>
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <span class="word-tag correct">Tiền</span><span class="word-tag wrong">Như</span>
+                <span class="word-tag wrong">Vào</span><span class="word-tag correct">Nước</span>
+              </div>
+            </div>
+            <div>
+              <div class="text-xs text-muted mb4">Mất nét</div>
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <span class="word-tag correct">Tiền</span><span class="word-tag correct">Vào</span>
+                <span class="word-tag wrong">Nh_</span><span class="word-tag correct">Nước</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Perception Trap Examples -->
+          <div id="perception-examples" style="margin-top:10px">
+            <div class="section-title" style="margin-top:6px">Nhầm nhận thức – ví dụ</div>
+            <div id="perception-demo-list" style="display:flex;flex-direction:column;gap:7px"></div>
+          </div>
+        </div>
+
+        <div id="tab-ratio" class="hidden">
+          <div class="field">
+            <div class="field-label">Tỷ lệ xuất hiện ĐÚNG</div>
+            <div class="radio-row"><input type="radio" name="correctMode" id="correctByCount" value="count"><label for="correctByCount">Theo số lần:</label>
+              <input type="number" id="correctCount" value="5" min="0" style="width:55px"> đoạn</div>
+            <div class="radio-row"><input type="radio" name="correctMode" id="correctByPct" value="pct" checked><label for="correctByPct">Theo %:</label>
+              <input type="number" id="correctPct" value="15" min="1" max="80" style="width:55px"> %</div>
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:8px 0">
+          <div class="field">
+            <div class="field-label">Tỷ lệ từng kiểu SAI <span style="color:var(--text3);font-weight:400">(tổng = 100%)</span></div>
+            <div class="ratio-bars">
+              <div class="ratio-bar-row"><span class="ratio-name">Thiếu chữ</span><input type="number" class="ratio-input" id="r-missing" value="40" min="0" max="100" oninput="updateRatioBars()"><div class="ratio-bar-bg"><div class="ratio-bar-fill" id="bar-missing" style="width:40%"></div></div>%</div>
+              <div class="ratio-bar-row"><span class="ratio-name">Thừa chữ</span><input type="number" class="ratio-input" id="r-extra" value="20" min="0" max="100" oninput="updateRatioBars()"><div class="ratio-bar-bg"><div class="ratio-bar-fill" id="bar-extra" style="width:20%"></div></div>%</div>
+              <div class="ratio-bar-row"><span class="ratio-name">Đổi vị trí</span><input type="number" class="ratio-input" id="r-swap" value="20" min="0" max="100" oninput="updateRatioBars()"><div class="ratio-bar-bg"><div class="ratio-bar-fill" id="bar-swap" style="width:20%"></div></div>%</div>
+              <div class="ratio-bar-row"><span class="ratio-name">Nhầm nhận thức</span><input type="number" class="ratio-input" id="r-similar" value="10" min="0" max="100" oninput="updateRatioBars()"><div class="ratio-bar-bg"><div class="ratio-bar-fill" id="bar-similar" style="width:10%"></div></div>%</div>
+              <div class="ratio-bar-row"><span class="ratio-name">Mất nét</span><input type="number" class="ratio-input" id="r-blur" value="5" min="0" max="100" oninput="updateRatioBars()"><div class="ratio-bar-bg"><div class="ratio-bar-fill" id="bar-blur" style="width:5%"></div></div>%</div>
+              <div class="ratio-bar-row"><span class="ratio-name">Gần đúng</span><input type="number" class="ratio-input" id="r-near" value="5" min="0" max="100" oninput="updateRatioBars()"><div class="ratio-bar-bg"><div class="ratio-bar-fill" id="bar-near" style="width:5%"></div></div>%</div>
+            </div>
+            <div class="ratio-total ok" id="ratioTotal">✓ Tổng: 100%</div>
+          </div>
+        </div>
+
+        <div id="tab-speed" class="hidden">
+          <div class="field">
+            <div class="field-label">Thời gian mỗi đoạn chữ hiển thị</div>
+            <div class="field-row gap6">
+              <span class="text-sm text-muted">Từ:</span>
+              <input type="number" id="speedMin" value="0.10" min="0.05" max="3" step="0.05" style="width:65px" oninput="scheduleGenerate()">
+              <span class="text-sm text-muted">đến:</span>
+              <input type="number" id="speedMax" value="0.25" min="0.05" max="3" step="0.05" style="width:65px" oninput="scheduleGenerate()">
+              <span class="text-sm text-muted">giây</span>
+            </div>
+            <div class="text-xs text-muted mt4" id="speedInfo">Mỗi đoạn chữ hiển thị ~0.10–0.25s</div>
+          </div>
+          <div class="field">
+            <div class="field-label">Kiểu tốc độ</div>
+            <select id="speedMode" onchange="updateMasterUI();scheduleGenerate()">
+              <option value="constant">Tốc độ đều</option>
+              <option value="accelerate" selected>Tăng dần (slot machine)</option>
+              <option value="decelerate">Giảm dần</option>
+              <option value="random">Random</option>
+            </select>
+          </div>
+          <div style="background:var(--bg3);border-radius:8px;padding:10px;margin-top:8px">
+            <div class="text-xs text-muted">📊 Ước tính:</div>
+            <div class="text-xs" style="margin-top:4px">• <b id="estSlots" style="color:var(--accent)">30</b> đoạn chữ</div>
+            <div class="text-xs">• Mỗi ảnh hiển thị: <b id="estImgDur" style="color:var(--accentg)">~2s</b></div>
+            <div class="text-xs">• Tổng video: <b id="estTotal" style="color:var(--warn)">~0s</b></div>
+          </div>
+        </div>
+
+        <!-- TAB: DANH SÁCH TOÀN BỘ CHỮ -->
+        <div id="tab-slotlist" class="hidden">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+            <span class="text-xs text-muted" style="flex:1">Toàn bộ <b id="slotListCount" style="color:var(--accent)">0</b> đoạn theo thứ tự trong video.</span>
+            <button class="btn btn-sm" onclick="rerandomSlots()" style="background:var(--accent2);border-color:var(--accent);color:#fff;white-space:nowrap">🎲 Random lại</button>
+          </div>
+
+          <!-- BULK PASTE / EDIT PANEL -->
+          <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:8px;margin-bottom:8px">
+            <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">✏️ Dán / chỉnh toàn bộ chữ</div>
+            <textarea id="bulkSlotText" rows="5" style="width:100%;font-size:11px;resize:vertical" placeholder="Mỗi dòng = 1 đoạn chữ&#10;Ví dụ:&#10;Tiền Vào Như Nước&#10;May Mắn Tới&#10;Tài Lộc Đầy Nhà"></textarea>
+            <div style="display:flex;gap:5px;margin-top:5px;flex-wrap:wrap">
+              <button class="btn btn-sm" onclick="exportSlotsToTextarea()" style="flex:1">↑ Tải toàn bộ chữ lên</button>
+              <button class="btn btn-sm btn-primary" onclick="importSlotsFromTextarea()" style="flex:1">↓ Áp dụng vào video</button>
+            </div>
+            <div style="font-size:9px;color:var(--text3);margin-top:4px">💡 "Tải lên" để sửa hàng loạt → sửa trong ô → "Áp dụng" để cập nhật vào video</div>
+          </div>
+
+          <div style="font-size:10px;color:var(--text3);margin-bottom:6px">Click ✏️ để sửa từng dòng. Click vào dòng để preview.</div>
+          <div id="fullSlotList" style="display:flex;flex-direction:column;gap:3px;max-height:320px;overflow-y:auto;padding-right:2px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 3: STYLE -->
+    <div class="panel hidden" id="panel-style">
+      <div class="panel-header"><span class="panel-title">🎨 Hiệu ứng & Vị trí</span></div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'tab-font')">Font</div>
+        <div class="tab" onclick="switchTab(this,'tab-stroke')">Viền</div>
+        <div class="tab" onclick="switchTab(this,'tab-pos')">Vị trí</div>
+        <div class="tab" onclick="switchTab(this,'tab-anim')">Hiệu ứng</div>
+        <div class="tab" onclick="switchTab(this,'tab-move')">Ảnh động</div>
+      </div>
+      <div class="panel-body">
+        <div id="tab-font">
+          <div class="font-preview" id="fontPreview"><span id="fontPreviewText" style="font-size:22px;font-weight:800;color:#fff;text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000">Tiền Vào</span></div>
+          <div class="field">
+            <div class="field-label">Font chữ</div>
+            <select id="fontFamily" onchange="syncFontToState()">
+              <option value="'Montserrat',sans-serif" data-weight="800">Montserrat ExtraBold</option>
+              <option value="'Anton',sans-serif" data-weight="400">Anton</option>
+              <option value="'Bebas Neue',cursive" data-weight="400">Bebas Neue</option>
+              <option value="Arial Black,sans-serif" data-weight="900">Arial Black</option>
+              <option value="Impact,sans-serif" data-weight="400">Impact</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-label">Kích thước chữ</div>
+            <div class="range-with-val">
+              <input type="range" min="30" max="250" step="2" value="66" id="fontSize" oninput="document.getElementById('fontSizeVal').textContent=this.value+'px';syncFontToState()">
+              <span class="range-val" id="fontSizeVal">66px</span>
+            </div>
+          </div>
+          <div class="field">
+            <div class="flex gap8 items-center">
+              <div style="flex:1">
+                <div class="field-label">Màu chữ</div>
+                <input type="color" id="fontColor" value="#111111" oninput="syncFontToState()">
+              </div>
+              <div style="flex:1">
+                <div class="field-label">Kiểu</div>
+                <div class="flex gap4">
+                  <button class="btn btn-sm" id="boldBtn" onclick="toggleStyle('bold')" style="font-weight:800;background:var(--accent);color:#fff">B</button>
+                  <button class="btn btn-sm" id="italicBtn" onclick="toggleStyle('italic')">I</button>
+                  <button class="btn btn-sm" id="upperBtn" onclick="toggleStyle('upper')">AA</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-stroke" class="hidden">
+          <div class="section-title">Viền chữ (Stroke)</div>
+          <div class="color-row field">
+            <span class="text-sm text-muted">Màu</span><input type="color" id="strokeColor" value="#ffffff" oninput="syncStrokeToState()">
+            <span class="text-sm text-muted">Dày</span><input type="number" id="strokeWidth" value="30" min="0" max="80" style="width:52px" oninput="syncStrokeToState()">px
+          </div>
+          <div class="section-title">Viền ngoài (Outline)</div>
+          <div class="color-row field">
+            <span class="text-sm text-muted">Màu</span><input type="color" id="outlineColor" value="#000000" oninput="syncStrokeToState()">
+            <span class="text-sm text-muted">Dày</span><input type="number" id="outlineWidth" value="6" min="0" max="40" style="width:52px" oninput="syncStrokeToState()">px
+          </div>
+          <div class="section-title">Đổ bóng (Shadow)</div>
+          <div class="color-row field">
+            <span class="text-sm text-muted">Màu</span><input type="color" id="shadowColor" value="#000000" oninput="syncStrokeToState()">
+            <span class="text-sm text-muted">Mờ</span><input type="number" id="shadowOpacity" value="60" min="0" max="100" style="width:48px" oninput="syncStrokeToState()">%
+          </div>
+          <div class="color-row field">
+            <span class="text-sm text-muted">Blur</span><input type="number" id="shadowBlur" value="15" min="0" max="50" style="width:50px" oninput="syncStrokeToState()">px
+            <span class="text-sm text-muted">Khoảng cách</span><input type="number" id="shadowDist" value="8" min="0" max="30" style="width:50px" oninput="syncStrokeToState()">px
+          </div>
+          <div class="section-title">Preset nhanh</div>
+          <button class="btn w-full" onclick="applyTiktokPreset()" style="margin-bottom:5px">🎯 Preset TikTok</button>
+          <button class="btn w-full" onclick="applyGoldPreset()">✨ Preset Vàng óng</button>
+        </div>
+
+        <!-- POSITION TAB - FIX: handle width/height, sync to state properly -->
+        <div id="tab-pos" class="hidden">
+          <div class="field">
+            <div class="field-label">Vị trí & kích thước vùng chữ</div>
+            <div style="background:var(--bg3);border-radius:8px;padding:6px;aspect-ratio:9/16;max-height:200px;position:relative;border:1px solid var(--border2);overflow:hidden;touch-action:none" id="posPreviewArea" onclick="posAreaClick(event)">
+              <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0">
+                <span style="color:var(--text3);font-size:9px">Video 9:16</span>
+              </div>
+              <div id="textPosHandle" style="position:absolute;background:rgba(168,85,247,.25);border:2px solid var(--accent);border-radius:4px;cursor:move;display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:9px;font-weight:700;user-select:none;z-index:1;min-width:20px;min-height:20px"
+                   onmousedown="startDragHandle(event)" ontouchstart="startDragHandleTouch(event)">CHỮ</div>
+            </div>
+            <div class="text-xs text-muted mt4">Kéo để di chuyển • Kéo góc để resize</div>
+          </div>
+          <div class="field">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <div><div class="field-label">X (px)</div><input type="number" id="textX" value="0" oninput="syncPosFromInputs()"></div>
+              <div><div class="field-label">Y (px)</div><input type="number" id="textY" value="600" oninput="syncPosFromInputs()"></div>
+              <div><div class="field-label">Rộng (px)</div><input type="number" id="textW" value="360" oninput="syncPosFromInputs()"></div>
+              <div><div class="field-label">Cao (px)</div><input type="number" id="textH" value="720" oninput="syncPosFromInputs()"></div>
+            </div>
+            <div class="text-xs text-muted mt4">Video 1080×1920 — X,Y là góc trái-trên của vùng chữ</div>
+          </div>
+          <button class="btn w-full mt4" onclick="resetTextPos()">⟳ Vị trí giữa (mặc định)</button>
+        </div>
+
+        <div id="tab-anim" class="hidden">
+          <div class="field">
+            <div class="field-label">Hiệu ứng xuất hiện</div>
+            <select id="textInAnim" onchange="state.textSettings.inAnim=this.value;autoSave()">
+              <option value="pop">Pop</option><option value="bounce">Bounce</option>
+              <option value="zoom">Zoom</option><option value="shake">Shake</option>
+              <option value="drop">Drop</option><option value="slide">Slide</option>
+              <option value="random">🎲 Random</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-label">Hiệu ứng biến mất</div>
+            <select id="textOutAnim" onchange="state.textSettings.outAnim=this.value;autoSave()">
+              <option value="fadeout">Fade Out</option><option value="scaledown">Scale Down</option>
+              <option value="flyaway">Fly Away</option><option value="random">🎲 Random</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-label">Tốc độ hiệu ứng</div>
+            <div class="range-with-val">
+              <input type="range" min="0.05" max="1" step="0.05" value="0.2" id="animSpeed" oninput="state.textSettings.animSpeed=parseFloat(this.value);document.getElementById('animSpeedVal').textContent=parseFloat(this.value).toFixed(2)+'s';autoSave()">
+              <span class="range-val" id="animSpeedVal">0.20s</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-move" class="hidden">
+          <div class="field">
+            <div class="field-label">Chuyển động ảnh (Ken Burns)</div>
+            <select id="imgMotion">
+              <option value="none">Không</option>
+              <option value="zoomin">Zoom In</option><option value="zoomout">Zoom Out</option>
+              <option value="panleft">Pan Left</option><option value="panright">Pan Right</option>
+              <option value="panup">Pan Up</option><option value="pandown">Pan Down</option>
+              <option value="random">🎲 Random</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-label">Tốc độ chuyển động</div>
+            <div class="range-with-val">
+              <input type="range" min="0" max="100" value="50" id="motionSpeed" oninput="document.getElementById('motionSpeedVal').textContent=this.value">
+              <span class="range-val" id="motionSpeedVal">50</span>
+            </div>
+          </div>
+          <button class="btn w-full mt8" onclick="applyMotion()">✓ Áp dụng chuyển động cho tất cả</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 4: AUDIO -->
+    <div class="panel hidden" id="panel-audio">
+      <div class="panel-header"><span class="panel-title">🎵 Âm thanh</span></div>
+      <div class="panel-body">
+        <div class="section-title">Nhạc nền</div>
+        <div class="upload-zone" onclick="document.getElementById('musicUpload').click()" style="padding:12px">
+          <p>🎵 Upload nhạc nền (mp3, wav)</p>
+          <input type="file" id="musicUpload" accept="audio/*" style="display:none" onchange="handleMusicUpload(event)">
+        </div>
+        <div id="musicInfo" style="display:none;background:var(--bg3);border-radius:8px;padding:8px;margin-bottom:10px">
+          <div class="flex items-center gap6">
+            <span style="font-size:18px">🎵</span>
+            <div style="flex:1"><div class="text-sm" id="musicName">nhac.mp3</div><div class="text-xs text-muted" id="musicDur">0:00</div></div>
+            <button class="icon-btn del" onclick="removeMusicTrack()">✕</button>
+          </div>
+          <div class="field-row mt4">
+            <span class="text-xs text-muted">Âm lượng:</span>
+            <input type="range" min="0" max="100" value="70" id="musicVol" oninput="document.getElementById('musicVolVal').textContent=this.value+'%'">
+            <span class="range-val" id="musicVolVal">70%</span>
+          </div>
+          <div class="flex gap8 mt4">
+            <label class="checkbox-row"><input type="checkbox" id="musicLoop" checked> Lặp lại</label>
+            <label class="checkbox-row"><input type="checkbox" id="musicFadeout" checked> Fade out</label>
+          </div>
+        </div>
+
+        <div class="section-title">Hiệu ứng âm chữ</div>
+        <div class="field">
+          <select id="sfxType">
+            <option value="tick">Tick</option><option value="pop">Pop</option>
+            <option value="click">Click</option><option value="slot">Slot Machine</option>
+            <option value="none">Không có</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="field-label">Âm lượng SFX</div>
+          <div class="range-with-val">
+            <input type="range" min="0" max="100" value="80" id="sfxVol" oninput="document.getElementById('sfxVolVal').textContent=this.value+'%'">
+            <span class="range-val" id="sfxVolVal">80%</span>
+          </div>
+        </div>
+        <button class="btn" onclick="testSFX()">▶ Test âm thanh</button>
+      </div>
+    </div>
+
+    <!-- PANEL 5: PRESET -->
+    <div class="panel hidden" id="panel-preset">
+      <div class="panel-header"><span class="panel-title">⚡ Preset nhanh</span></div>
+      <div class="panel-body">
+        <div class="section-title">Chọn preset</div>
+        <div class="preset-grid">
+          <div class="preset-card" onclick="applyPreset('lucky')"><div class="preset-icon">🍀</div><div class="preset-name">TikTok may mắn</div></div>
+          <div class="preset-card" onclick="applyPreset('money')"><div class="preset-icon">💰</div><div class="preset-name">Tiền tài</div></div>
+          <div class="preset-card" onclick="applyPreset('love')"><div class="preset-icon">❤️</div><div class="preset-name">Tình yêu</div></div>
+          <div class="preset-card" onclick="applyPreset('spin')"><div class="preset-icon">🎰</div><div class="preset-name">Chọn thử vận</div></div>
+          <div class="preset-card" onclick="applyPreset('meme')"><div class="preset-icon">😂</div><div class="preset-name">Meme vui</div></div>
+          <div class="preset-card" onclick="applyPreset('kids')"><div class="preset-icon">🧸</div><div class="preset-name">Trẻ em</div></div>
+        </div>
+        <div class="section-title" style="margin-top:14px">Lưu preset tùy chỉnh</div>
+        <div class="field-row gap6">
+          <input type="text" id="presetName" placeholder="Tên preset..." style="flex:1">
+          <button class="btn" onclick="saveCustomPreset()">💾 Lưu</button>
+        </div>
+        <div id="customPresetList" style="margin-top:8px"></div>
+      </div>
+    </div>
+
+    <!-- PANEL 6: EXPORT -->
+    <div class="panel hidden" id="panel-export">
+      <div class="panel-header"><span class="panel-title">📤 Xuất video</span></div>
+      <div class="panel-body">
+        <div class="section-title">Độ phân giải</div>
+        <div class="export-grid">
+          <div class="export-opt selected" id="exp-res-0" onclick="selectExport(this,'res','1080x1920')"><div class="elabel">Dọc Full</div><div class="evalue">1080×1920</div></div>
+          <div class="export-opt" id="exp-res-1" onclick="selectExport(this,'res','720x1280')"><div class="elabel">Dọc HD</div><div class="evalue">720×1280</div></div>
+          <div class="export-opt" id="exp-res-2" onclick="selectExport(this,'res','1920x1080')"><div class="elabel">Ngang</div><div class="evalue">1920×1080</div></div>
+        </div>
+        <div class="section-title">FPS</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
+          <div class="export-opt selected" id="exp-fps-0" onclick="selectExport(this,'fps','30')"><div class="elabel">Tiêu chuẩn</div><div class="evalue">30 FPS</div></div>
+          <div class="export-opt" id="exp-fps-1" onclick="selectExport(this,'fps','60')"><div class="elabel">Mượt</div><div class="evalue">60 FPS</div></div>
+        </div>
+        <div class="section-title">Chất lượng</div>
+        <div class="export-grid">
+          <div class="export-opt" id="exp-q-0" onclick="selectExport(this,'quality','low')"><div class="elabel">Nhỏ file</div><div class="evalue">Thấp</div></div>
+          <div class="export-opt selected" id="exp-q-1" onclick="selectExport(this,'quality','medium')"><div class="elabel">Cân bằng</div><div class="evalue">TB</div></div>
+          <div class="export-opt" id="exp-q-2" onclick="selectExport(this,'quality','high')"><div class="elabel">Chất lượng</div><div class="evalue">Cao</div></div>
+        </div>
+        <div class="section-title" style="margin-top:10px">Tóm tắt</div>
+        <div style="background:var(--bg3);border-radius:8px;padding:10px;font-size:11px;line-height:2">
+          <div>📐 <b id="expRes">1080×1920</b> &nbsp; 🎬 <b id="expFPS">30 FPS</b></div>
+          <div>⭐ Chất lượng: <b id="expQuality">Trung bình</b></div>
+          <div>⏱ Tổng thời gian: <b id="expDur" style="color:var(--accent)">~0s</b></div>
+          <div>🎞 Tổng đoạn chữ: <b id="expSegments" style="color:var(--accent)">0</b></div>
+          <div>🖼 Số ảnh: <b id="expImages" style="color:var(--accent)">0</b></div>
+        </div>
+        <div id="renderProgress" style="display:none;margin-top:10px">
+          <div class="text-sm text-muted mb4" id="renderStatus">Đang chuẩn bị...</div>
+          <div class="progress-wrap"><div class="progress-bar" id="renderBar" style="width:0%"></div></div>
+          <div class="text-xs text-muted mt4" id="renderPct">0%</div>
+        </div>
+        <button class="btn btn-primary w-full" style="margin-top:12px;padding:10px;justify-content:center" id="renderBtn" onclick="startRender()">
+          ▶ Bắt đầu render WebM
+        </button>
+        <div class="text-xs text-muted mt4" style="text-align:center;line-height:1.6">Video WebM tải xuống tự động sau render<br>Dùng ffmpeg để convert sang MP4 nếu cần</div>
+      </div>
+    </div>
+
+    <!-- PREVIEW AREA -->
+    <div class="preview-area">
+      <div class="preview-topbar">
+        <span class="preview-label">Xem trước</span>
+        <select class="ratio-select" id="previewRatio" onchange="changeRatio()">
+          <option value="916">📱 9:16</option>
+          <option value="169">🖥 16:9</option>
+          <option value="11">⬛ 1:1</option>
+        </select>
+        <div style="flex:1"></div>
+        <button class="btn btn-sm" onclick="toggleFullscreen()">⛶ Toàn màn hình</button>
+      </div>
+      <div class="preview-center" id="previewCenter">
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <canvas id="previewCanvas" width="270" height="480"></canvas>
+        </div>
+      </div>
+      <div class="preview-controls">
+        <div class="timeline-bar">
+          <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+          <span class="time-display" id="timeDisplay">00:00 / 00:00</span>
+          <div class="progress-track" id="progressTrack" onclick="seekTo(event)">
+            <div class="progress-fill" id="progressFill" style="width:0%"></div>
+          </div>
+          <span class="vol-icon" onclick="toggleMute()">🔊</span>
+        </div>
+      </div>
+
+      <div class="timeline-panel">
+        <div class="tl-ruler-row">
+          <div class="tl-row-label" style="font-size:9px">TIMELINE</div>
+          <div class="tl-ruler" id="tlRuler"></div>
+        </div>
+        <div class="tl-rows">
+          <div class="tl-row"><div class="tl-row-label">Ảnh</div><div class="tl-track" id="tlScenes"></div></div>
+          <div class="tl-row"><div class="tl-row-label">Chữ</div><div class="tl-track" id="tlText"></div></div>
+          <div class="tl-row"><div class="tl-row-label">Nhạc</div><div class="tl-track" id="tlAudio" style="background:rgba(168,85,247,.06)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="panel panel-right" id="panel-right">
+      <div class="panel-header"><span class="panel-title">Bản xem nhanh</span></div>
+      <div class="panel-body">
+        <div class="section-title">Chữ hiện tại</div>
+        <div style="background:var(--bg3);border-radius:8px;padding:10px;margin-bottom:10px;min-height:80px">
+          <div id="liveTextPreview" style="font-weight:800;font-size:16px;line-height:1.7;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000">
+            Tiền<br>Vào<br>Như<br>Nước
+          </div>
+        </div>
+        <div class="section-title">Thống kê</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+          <div style="background:var(--bg3);border-radius:7px;padding:7px;text-align:center">
+            <div class="text-xs text-muted">Đoạn chữ</div>
+            <div style="font-size:16px;font-weight:800;color:var(--accent)" id="statSlots">0</div>
+          </div>
+          <div style="background:var(--bg3);border-radius:7px;padding:7px;text-align:center">
+            <div class="text-xs text-muted">ĐÚNG</div>
+            <div style="font-size:16px;font-weight:800;color:var(--success)" id="statCorrect">0</div>
+          </div>
+          <div style="background:var(--bg3);border-radius:7px;padding:7px;text-align:center">
+            <div class="text-xs text-muted">Thời gian</div>
+            <div style="font-size:14px;font-weight:800;color:var(--accentg)" id="statDur">0s</div>
+          </div>
+          <div style="background:var(--bg3);border-radius:7px;padding:7px;text-align:center">
+            <div class="text-xs text-muted">Số ảnh</div>
+            <div style="font-size:16px;font-weight:800;color:var(--warn)" id="statImages">0</div>
+          </div>
+        </div>
+        <div class="section-title mt8">Đoạn chữ (preview)</div>
+        <div id="quickSlotPreview" style="display:flex;flex-wrap:wrap;gap:3px"></div>
+      </div>
+    </div>
+  </div>
+</div><!-- end .main -->
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="mobile-bottom-nav" id="mobileBottomNav">
+  <button class="mob-nav-item active" id="mobnav-scenes" onclick="mobSwitchPanel('scenes')">
+    <span class="mob-icon">🖼</span><span>Ảnh</span>
+  </button>
+  <button class="mob-nav-item" id="mobnav-text" onclick="mobSwitchPanel('text')">
+    <span class="mob-icon">📝</span><span>Chữ</span>
+  </button>
+  <button class="mob-nav-item" id="mobnav-style" onclick="mobSwitchPanel('style')">
+    <span class="mob-icon">🎨</span><span>Style</span>
+  </button>
+  <button class="mob-nav-item" id="mobnav-audio" onclick="mobSwitchPanel('audio')">
+    <span class="mob-icon">🎵</span><span>Nhạc</span>
+  </button>
+  <button class="mob-nav-item" id="mobnav-export" onclick="mobSwitchPanel('export')">
+    <span class="mob-icon">▶</span><span>Xuất</span>
+  </button>
+</nav>
+
+<!-- MOBILE PREVIEW FAB -->
+<button class="mob-preview-fab" id="mobPreviewFab" onclick="openMobCanvas()" title="Xem trước video">▶</button>
+
+<!-- MOBILE MASTER FAB -->
+<button id="mobMasterFab" onclick="openMobMasterSheet()" title="Master timing" style="display:none;position:fixed;left:14px;bottom:70px;z-index:190;width:48px;height:48px;border-radius:50%;background:var(--bg2);border:2px solid var(--warn);color:var(--warn);font-size:16px;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.4);align-items:center;justify-content:center;flex-direction:column;line-height:1;-webkit-tap-highlight-color:transparent">⏱</button>
+
+<!-- MOBILE CANVAS MODAL -->
+<div class="mob-canvas-modal" id="mobCanvasModal">
+  <div class="mob-canvas-topbar">
+    <button class="mob-canvas-close" onclick="closeMobCanvas()">✕ Đóng</button>
+    <select class="ratio-select" id="previewRatioMob" onchange="changeRatioMob()" style="flex:1">
+      <option value="916">📱 9:16</option>
+      <option value="169">🖥 16:9</option>
+      <option value="11">⬛ 1:1</option>
+    </select>
+    <span id="mobTimeDisplay" style="font-size:11px;color:var(--text2);white-space:nowrap;min-width:80px;text-align:right">00:00 / 00:00</span>
+  </div>
+  <div class="mob-canvas-center" id="mobCanvasCenter">
+    <!-- canvas gets moved here on mobile -->
+  </div>
+  <div class="mob-canvas-controls">
+    <div class="mob-tl" id="mobProgressTrack" onclick="seekToMob(event)">
+      <div class="mob-tl-fill" id="mobProgressFill" style="width:0%"></div>
+    </div>
+    <div class="mob-ctrl-row">
+      <button class="mob-play-btn" id="mobPlayBtn" onclick="togglePlay()">▶</button>
+      <span style="font-size:11px;color:var(--text2)">Chữ đang hiện:</span>
+      <span id="mobLiveText" style="font-size:12px;font-weight:700;color:var(--accent);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+      <span class="vol-icon" onclick="toggleMute()" style="font-size:20px;padding:4px">🔊</span>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE ACTION SHEET -->
+<div class="mob-action-sheet" id="mobActionSheet" onclick="closeMobActionSheet(event)">
+  <div class="mob-action-sheet-inner">
+    <div style="text-align:center;font-size:11px;color:var(--text3);margin-bottom:10px;font-weight:700">TÙY CHỌN</div>
+    <div class="mob-action-item" onclick="saveProject();closeMobActionSheetDirect()">
+      <span class="mob-action-icon">💾</span><div><div class="mob-action-title">Lưu dự án</div></div>
+    </div>
+    <div class="mob-action-item" onclick="loadProjectFile();closeMobActionSheetDirect()">
+      <span class="mob-action-icon">📂</span><div><div class="mob-action-title">Tải dự án</div></div>
+    </div>
+    <div class="mob-action-item" onclick="promptProjectName();closeMobActionSheetDirect()">
+      <span class="mob-action-icon">✏️</span><div><div class="mob-action-title">Đổi tên dự án</div></div>
+    </div>
+    <div class="mob-action-item" onclick="mobSwitchPanel('preset');closeMobActionSheetDirect()">
+      <span class="mob-action-icon">⚡</span><div><div class="mob-action-title">Preset nhanh</div></div>
+    </div>
+    <div class="mob-action-item" style="color:var(--text3);justify-content:center;font-size:13px" onclick="closeMobActionSheetDirect()">Đóng</div>
+  </div>
+</div>
+
+<!-- MASTER STATS BOTTOM SHEET (mobile) -->
+<div class="mob-action-sheet" id="mobMasterSheet" onclick="closeMobMasterSheet(event)">
+  <div class="mob-action-sheet-inner" style="padding-bottom:calc(20px + env(safe-area-inset-bottom))">
+    <div style="text-align:center;font-size:12px;font-weight:800;margin-bottom:12px;color:var(--text)">⏱ MASTER TIMING</div>
+
+    <!-- 2 nút chọn master -->
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <button id="mobMasterImgBtn" onclick="setMaster('image')" style="flex:1;padding:10px 4px;border-radius:8px;border:2px solid var(--warn);background:var(--warn);color:#000;font-weight:800;font-size:12px;cursor:pointer;line-height:1.4">🖼 ẢNH<br><span style="font-size:10px;font-weight:400">làm chính</span></button>
+      <button id="mobMasterTextBtn" onclick="setMaster('text')" style="flex:1;padding:10px 4px;border-radius:8px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-weight:800;font-size:12px;cursor:pointer;line-height:1.4">📝 CHỮ<br><span style="font-size:10px;font-weight:400">làm chính</span></button>
+    </div>
+
+    <!-- Bảng thống kê -->
+    <div style="background:var(--bg3);border-radius:8px;overflow:hidden;font-size:11px;margin-bottom:10px">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--bg1)">
+        <div style="padding:6px 8px;color:var(--text3);font-weight:600"></div>
+        <div style="padding:6px 8px;color:var(--warn);font-weight:700;text-align:center">🖼 ẢNH</div>
+        <div style="padding:6px 8px;color:var(--accent);font-weight:700;text-align:center">📝 CHỮ</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--border)">
+        <div style="padding:6px 8px;color:var(--text3)">Số lượng</div>
+        <div style="padding:6px 8px;text-align:center;font-weight:700;color:var(--warn)" id="mob-st-img-count">0 ảnh</div>
+        <div style="padding:6px 8px;text-align:center;font-weight:700;color:var(--accent)" id="mob-st-txt-count">0 đoạn</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--border);background:rgba(255,255,255,.02)">
+        <div style="padding:6px 8px;color:var(--text3)">TG gốc</div>
+        <div style="padding:6px 8px;text-align:center;font-weight:700;color:var(--warn)" id="mob-st-img-orig">0.0s</div>
+        <div style="padding:6px 8px;text-align:center;font-weight:700;color:var(--accent)" id="mob-st-txt-orig">0.0s</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--border)">
+        <div style="padding:6px 8px;color:var(--text3)">Sau master</div>
+        <div style="padding:6px 8px;text-align:center;font-weight:700" id="mob-st-img-after">—</div>
+        <div style="padding:6px 8px;text-align:center;font-weight:700" id="mob-st-txt-after">—</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--border);background:rgba(255,255,255,.02)">
+        <div style="padding:6px 8px;color:var(--text3)">Xử lý</div>
+        <div style="padding:6px 8px;text-align:center;font-size:10px;line-height:1.4" id="mob-st-img-action">—</div>
+        <div style="padding:6px 8px;text-align:center;font-size:10px;line-height:1.4" id="mob-st-txt-action">—</div>
+      </div>
+    </div>
+    <!-- Final -->
+    <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg3);border-radius:7px;padding:8px 12px;margin-bottom:12px">
+      <span style="font-size:11px;color:var(--text3)">🎬 Video cuối:</span>
+      <span style="font-size:20px;font-weight:800;color:var(--accentg)" id="mob-st-final-dur">0.0s</span>
+      <span style="font-size:10px;color:var(--text3)" id="mob-st-final-note"></span>
+    </div>
+    <button onclick="closeMobMasterSheet()" style="width:100%;padding:10px;border-radius:8px;background:var(--bg2);border:1px solid var(--border);color:var(--text2);font-size:13px;cursor:pointer">Đóng</button>
+  </div>
+</div>
+<script>
+// ===================== STATE =====================
+const state = {
+  projectName: 'Video Tài Lộc 01',
+  images: [],    // {id, name, src, dur:'fixed'|'random', fixedDur, rndMin, rndMax, trans, transDur, motion, _imgEl}
+  slots: [],     // {slotIdx, imgIdx, src, slotDur, displayWords, isCorrect, startTime, phrase}
+  imagePeriods: [], // {imgIdx, src, startTime, dur} — computed from slots
+  playing: false,
+  currentTime: 0,
+  totalDur: 0,
+  lastTimestamp: null,
+  muted: false,
+  exportSettings: { res:'1080x1920', fps:'30', quality:'medium' },
+  textSettings: {
+    fontFamily: "'Montserrat',sans-serif",
+    fontSize: 60,
+    fontColor: '#111111',
+    bold: true, italic: false, uppercase: false,
+    strokeColor: '#ffffff', strokeWidth: 30,
+    outlineColor: '#000000', outlineWidth: 6,
+    shadowOpacity: 60, shadowBlur: 15, shadowDist: 8,
+    // Position in 1080x1920 space
+    textX: 0, textY: 600, textW: 360, textH: 720,
+    inAnim: 'pop', outAnim: 'fadeout', animSpeed: 0.2
+  },
+  musicBuffer: null, audioCtx: null,
+  musicSrc: null, musicGain: null, musicStartCtxTime: 0, musicStartOffset: 0,
+  customPresets: [],
+  generateTimer: null,
+  _manualWrongIntent: null   // Bug 5: persists manual wrong-phrase intent across regenerations
+};
+
+// ===================== INIT =====================
+window.onload = () => {
+  initDropZone();
+  changeRatio();
+  updateExportSummary();
+  syncPosHandleFromState();
+  updateMasterUI();
+  document.addEventListener('keydown', e => {
+    if(e.code==='Space' && e.target.tagName!=='TEXTAREA' && e.target.tagName!=='INPUT'){
+      e.preventDefault(); togglePlay();
+    }
+  });
+};
+
+// ===================== NAV =====================
+function switchPanel(name) {
+  document.querySelectorAll('[id^="panel-"]').forEach(p => {
+    if(p.id !== 'panel-right') p.classList.add('hidden');
+  });
+  const t = document.getElementById('panel-'+name);
+  if(t) t.classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const nav = document.getElementById('nav-'+name);
+  if(nav) nav.classList.add('active');
+  if(name==='export') updateExportSummary();
+  if(name==='text') { updatePhraseCount(); renderFullSlotList(); }
+  if(name==='style') syncPosHandleFromState();
+}
+
+function switchTab(el, id) {
+  // Find the parent panel by walking up — works even when panel is display:none on mobile
+  const panel = el.closest('[id^="panel-"]') || el.closest('.panel');
+  if(panel) {
+    panel.querySelectorAll('.tabs .tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+    // Only hide/show tab-* divs within this specific panel
+    panel.querySelectorAll(':scope > .panel-body > [id^="tab-"], :scope > .panel-body > .tabs ~ [id^="tab-"]').forEach(t=>t.classList.add('hidden'));
+    // Fallback: find all tab content divs in the panel
+    panel.querySelectorAll('[id^="tab-"]').forEach(t=>t.classList.add('hidden'));
+    const target = panel.querySelector('#'+id);
+    if(target) target.classList.remove('hidden');
+  } else {
+    // Last resort: use document-level search
+    document.querySelectorAll('.tab').forEach(t=>{ if(t.closest('.tabs')===el.closest('.tabs')) t.classList.remove('active'); });
+    el.classList.add('active');
+    const allSiblingTabs = el.closest('.tabs');
+    if(allSiblingTabs) {
+      let sib = allSiblingTabs.nextElementSibling;
+      while(sib){ if(sib.id && sib.id.startsWith('tab-')) sib.classList.add('hidden'); sib=sib.nextElementSibling; }
+    }
+    const target = document.getElementById(id);
+    if(target) target.classList.remove('hidden');
+  }
+  if(id==='tab-pos') { setTimeout(syncPosHandleFromState, 50); }
+  if(id==='tab-anim') {
+    // Sync anim selects from state
+    const ia=document.getElementById('textInAnim'); if(ia) ia.value=state.textSettings.inAnim||'pop';
+    const oa=document.getElementById('textOutAnim'); if(oa) oa.value=state.textSettings.outAnim||'fadeout';
+    const as=document.getElementById('animSpeed'); if(as){ as.value=state.textSettings.animSpeed||0.2; document.getElementById('animSpeedVal').textContent=(state.textSettings.animSpeed||0.2)+'s'; }
+  }
+}
+
+// ===================== IMAGES =====================
+function initDropZone() {
+  const dz = document.getElementById('dropZone');
+  dz.addEventListener('dragover', e=>{e.preventDefault();dz.classList.add('dragover');});
+  dz.addEventListener('dragleave', ()=>dz.classList.remove('dragover'));
+  dz.addEventListener('drop', e=>{
+    e.preventDefault(); dz.classList.remove('dragover');
+    processImageFiles(Array.from(e.dataTransfer.files).filter(f=>f.type.startsWith('image/')));
+  });
+}
+function handleImgUpload(e){ processImageFiles(Array.from(e.target.files)); e.target.value=''; }
+
+function processImageFiles(files) {
+  let loaded = 0;
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = { id: Date.now()+Math.random(), name:file.name, src:ev.target.result,
+        dur:'random', fixedDur:2, rndMin:1, rndMax:2.5, trans:'random', transDur:0.5, motion:'none' };
+      const im = new Image(); im.src = ev.target.result;
+      im.onload = () => { img._imgEl = im; };
+      state.images.push(img);
+      loaded++;
+      if(loaded === files.length) { renderImageList(); updateMasterUI(); scheduleGenerate(); autoSave(); }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderImageList() {
+  const list = document.getElementById('imgList');
+  list.innerHTML = '';
+  state.images.forEach((img, i) => {
+    const el = document.createElement('div');
+    el.className = 'img-item'; el.draggable = true; el.dataset.idx = i;
+    const isFixed = img.dur === 'fixed';
+    el.innerHTML = `
+      <span class="drag-handle">⠿</span>
+      <img class="img-thumb" src="${img.src}" alt="${img.name}">
+      <div class="img-info">
+        <div class="img-name">${img.name}</div>
+        <div class="img-setting-row">
+          <select style="font-size:10px;padding:2px 4px;width:auto" onchange="imgDurModeChange(${i},this.value)">
+            <option value="random" ${!isFixed?'selected':''}>Random</option>
+            <option value="fixed" ${isFixed?'selected':''}>Cố định</option>
+          </select>
+          <span class="dur-fixed-val" style="${isFixed?'':'display:none'};display:${isFixed?'flex':'none'};align-items:center;gap:3px">
+            <input type="number" value="${img.fixedDur}" step="0.1" min="0.1" style="width:44px;font-size:10px;padding:2px" onchange="imgFixedDurChange(${i},this.value)">s
+          </span>
+          <span class="dur-random-val" style="${!isFixed?'':'display:none'};display:${!isFixed?'flex':'none'};align-items:center;gap:3px">
+            <input type="number" value="${img.rndMin}" step="0.1" min="0.1" style="width:36px;font-size:10px;padding:2px" onchange="imgRndChange(${i},'min',this.value)">
+            <span style="font-size:9px;color:var(--text3)">-</span>
+            <input type="number" value="${img.rndMax}" step="0.1" min="0.1" style="width:36px;font-size:10px;padding:2px" onchange="imgRndChange(${i},'max',this.value)">s
+          </span>
+        </div>
+        <div class="img-setting-row">
+          <select style="flex:1;font-size:10px;padding:2px 4px" onchange="imgTransChange(${i},'type',this.value)">
+            <option value="random" ${img.trans==='random'?'selected':''}>🎲 Random</option>
+            <option value="fade" ${img.trans==='fade'?'selected':''}>Fade</option>
+            <option value="zoom" ${img.trans==='zoom'?'selected':''}>Zoom</option>
+            <option value="slideleft" ${img.trans==='slideleft'?'selected':''}>Slide L</option>
+            <option value="slideright" ${img.trans==='slideright'?'selected':''}>Slide R</option>
+            <option value="flash" ${img.trans==='flash'?'selected':''}>Flash</option>
+          </select>
+          <input type="number" value="${img.transDur}" step="0.1" min="0.1" max="1.5" style="width:38px;font-size:10px;padding:2px" onchange="imgTransChange(${i},'dur',this.value)">s
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:3px">
+        <button class="icon-btn" onclick="moveImg(${i},-1)">↑</button>
+        <button class="icon-btn" onclick="moveImg(${i},1)">↓</button>
+        <button class="icon-btn del" onclick="removeImg(${i})">✕</button>
+      </div>`;
+    el.addEventListener('dragstart', e=>{el.classList.add('dragging');e.dataTransfer.setData('text/plain',i);});
+    el.addEventListener('dragend', ()=>el.classList.remove('dragging'));
+    el.addEventListener('dragover', e=>e.preventDefault());
+    el.addEventListener('drop', e=>{
+      const from = parseInt(e.dataTransfer.getData('text/plain')), to=i;
+      if(from!==to){ const [m]=state.images.splice(from,1); state.images.splice(to,0,m); renderImageList(); scheduleGenerate(); autoSave(); }
+    });
+    list.appendChild(el);
+  });
+  document.getElementById('sceneCount').textContent = state.images.length;
+  document.getElementById('statImages').textContent = state.images.length;
+  document.getElementById('expImages').textContent = state.images.length;
+}
+
+// FIX: imgDurModeChange triggers regenerate
+function imgDurModeChange(i, val) {
+  state.images[i].dur = val;
+  // Toggle UI
+  const item = document.querySelector(`#imgList .img-item:nth-child(${i+1})`);
+  if(item){
+    const fv = item.querySelector('.dur-fixed-val');
+    const rv = item.querySelector('.dur-random-val');
+    if(fv) fv.style.display = val==='fixed'?'flex':'none';
+    if(rv) rv.style.display = val==='random'?'flex':'none';
+  }
+  scheduleGenerate(); autoSave();
+}
+function imgFixedDurChange(i, val) { state.images[i].fixedDur = parseFloat(val)||1; updateMasterUI(); scheduleGenerate(); autoSave(); }
+function imgRndChange(i, key, val) { state.images[i][key==='min'?'rndMin':'rndMax'] = parseFloat(val)||1; updateMasterUI(); scheduleGenerate(); autoSave(); }
+function imgTransChange(i, key, val) { state.images[i][key==='type'?'trans':'transDur'] = key==='type'?val:parseFloat(val); autoSave(); }
+function moveImg(i, dir) { const j=i+dir; if(j<0||j>=state.images.length)return; [state.images[i],state.images[j]]=[state.images[j],state.images[i]]; renderImageList(); scheduleGenerate(); autoSave(); }
+function removeImg(i) { state.images.splice(i,1); renderImageList(); scheduleGenerate(); autoSave(); }
+
+function globalDurModeChange() {
+  const fixed = document.getElementById('gDurFixed').checked;
+  document.getElementById('gFixedDur').disabled = !fixed;
+  document.getElementById('gRndMin').disabled = fixed;
+  document.getElementById('gRndMax').disabled = fixed;
+}
+function applyGlobalDur() { updateMasterUI(); }
+function applyGlobalDurToAll() {
+  const fixed = document.getElementById('gDurFixed').checked;
+  const fDur = parseFloat(document.getElementById('gFixedDur').value)||2;
+  const rMin = parseFloat(document.getElementById('gRndMin').value)||1;
+  const rMax = parseFloat(document.getElementById('gRndMax').value)||2.5;
+  state.images.forEach(img => {
+    img.dur = fixed?'fixed':'random';
+    img.fixedDur = fDur; img.rndMin = rMin; img.rndMax = rMax;
+  });
+  renderImageList(); scheduleGenerate(); autoSave();
+  notify('Đã áp dụng thời gian cho tất cả ảnh!','success');
+}
+function applyGlobalTransToAll() {
+  const trans = document.getElementById('globalTrans').value;
+  const dur = parseFloat(document.getElementById('globalTransDur').value)||0.5;
+  state.images.forEach(img => { img.trans=trans; img.transDur=dur; });
+  renderImageList(); autoSave();
+}
+
+// ===================== SEGMENTS / SLOTS =====================
+// MASTER TIMING LOGIC:
+// - ẢNH (image) master: tổng thời gian = sum fixedDur/random của từng ảnh. Chữ cắt hoặc lặp cho vừa.
+// - CHỮ (text) master: tổng thời gian = sum slotDur của các đoạn chữ. Ảnh co/giãn tỷ lệ cho vừa.
+
+if(!window._masterMode) window._masterMode = 'image'; // 'image' | 'text'
+
+function setMaster(mode) {
+  window._masterMode = mode;
+  updateMasterUI();
+  scheduleGenerate();
+}
+
+function calcImgTotalDur() {
+  // Tính tổng thời gian ảnh (dùng giá trị cụ thể của từng ảnh)
+  if(!state.images.length) return 0;
+  return state.images.reduce((sum, img) => {
+    const d = img.dur==='fixed' ? img.fixedDur : (img.rndMin + img.rndMax) / 2;
+    return sum + d;
+  }, 0);
+}
+
+function calcTextTotalDur(loopCount, speedMin, speedMax, speedMode) {
+  // Tính tổng thời gian chữ
+  let total = 0;
+  for(let i=0; i<loopCount; i++){
+    const progress = loopCount > 1 ? i/(loopCount-1) : 0;
+    let d;
+    if     (speedMode==='constant')    d = (speedMin+speedMax)/2;
+    else if(speedMode==='accelerate')  d = speedMax - (speedMax-speedMin)*progress;
+    else if(speedMode==='decelerate')  d = speedMin + (speedMax-speedMin)*progress;
+    else                                d = speedMin + Math.random()*(speedMax-speedMin);
+    total += Math.max(speedMin, Math.min(speedMax, d));
+  }
+  return total;
+}
+
+function updateMasterUI() {
+  const loopCount  = parseInt(document.getElementById('loopCount').value)||30;
+  const speedMin   = parseFloat(document.getElementById('speedMin').value)||0.10;
+  const speedMax   = parseFloat(document.getElementById('speedMax').value)||0.25;
+  const speedMode  = document.getElementById('speedMode')?document.getElementById('speedMode').value:'accelerate';
+
+  const imgDur  = calcImgTotalDur();
+  const textDur = calcTextTotalDur(loopCount, speedMin, speedMax, speedMode);
+  const nImgs   = state.images.length;
+
+  const isImgMaster = window._masterMode === 'image';
+
+  // Nút master
+  const imgBtn  = document.getElementById('masterImgBtn');
+  const textBtn = document.getElementById('masterTextBtn');
+  if(imgBtn) {
+    imgBtn.style.background = isImgMaster ? 'var(--warn)' : 'transparent';
+    imgBtn.style.color      = isImgMaster ? '#000'        : 'var(--warn)';
+  }
+  if(textBtn) {
+    textBtn.style.background = !isImgMaster ? 'var(--accent)' : 'transparent';
+    textBtn.style.color      = !isImgMaster ? '#fff'          : 'var(--accent)';
+  }
+
+  // Tính giá trị sau master
+  let imgAfter, txtAfter, imgAction, txtAction, finalDur, finalNote;
+
+  if(isImgMaster) {
+    // ẢNH làm chính → tổng video = imgDur
+    finalDur  = imgDur;
+    imgAfter  = imgDur.toFixed(1)+'s';
+    imgAction = '✅ Giữ nguyên';
+
+    if(Math.abs(textDur - imgDur) < 0.05) {
+      txtAfter  = textDur.toFixed(1)+'s';
+      txtAction = '✅ Khớp';
+      finalNote = 'khớp hoàn hảo';
+    } else if(textDur < imgDur) {
+      // Chữ ngắn → lặp
+      const cycles = Math.ceil(imgDur / textDur);
+      txtAfter  = imgDur.toFixed(1)+'s';
+      txtAction = `🔁 Lặp ~${cycles}× cho đủ`;
+      finalNote = `chữ lặp ${cycles}×`;
+    } else {
+      // Chữ dài → cắt
+      const cut = (textDur - imgDur).toFixed(1);
+      txtAfter  = imgDur.toFixed(1)+'s';
+      txtAction = `✂️ Cắt bớt ${cut}s`;
+      finalNote = `cắt ${cut}s chữ`;
+    }
+  } else {
+    // CHỮ làm chính → tổng video = textDur
+    finalDur  = textDur;
+    txtAfter  = textDur.toFixed(1)+'s';
+    txtAction = '✅ Giữ nguyên';
+
+    if(Math.abs(imgDur - textDur) < 0.05) {
+      imgAfter  = imgDur.toFixed(1)+'s';
+      imgAction = '✅ Khớp';
+      finalNote = 'khớp hoàn hảo';
+    } else if(imgDur < textDur) {
+      // Ảnh ngắn → lặp lại ảnh
+      const cycles = Math.ceil(textDur / (imgDur||1));
+      imgAfter  = textDur.toFixed(1)+'s';
+      imgAction = `🔁 Lặp ~${cycles}× cho đủ`;
+      finalNote = `ảnh lặp ~${cycles}×`;
+    } else {
+      // Ảnh dài → cắt bớt ảnh
+      const cut = (imgDur - textDur).toFixed(1);
+      imgAfter  = textDur.toFixed(1)+'s';
+      imgAction = `✂️ Cắt bớt ${cut}s`;
+      finalNote = `cắt ${cut}s ảnh`;
+    }
+  }
+
+  // Điền vào bảng
+  const set = (id, val, color) => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.textContent = val;
+    if(color) el.style.color = color;
+  };
+
+  set('st-img-count', nImgs+' ảnh',   'var(--warn)');
+  set('st-txt-count', loopCount+' đoạn', 'var(--accent)');
+  set('st-img-orig',  imgDur.toFixed(1)+'s', 'var(--warn)');
+  set('st-txt-orig',  textDur.toFixed(1)+'s', 'var(--accent)');
+  set('st-img-after', imgAfter, isImgMaster ? 'var(--warn)' : 'var(--text2)');
+  set('st-txt-after', txtAfter, !isImgMaster ? 'var(--accent)' : 'var(--text2)');
+  set('st-img-action', imgAction, isImgMaster ? 'var(--success)' : 'var(--text3)');
+  set('st-txt-action', txtAction, !isImgMaster ? 'var(--success)' : 'var(--text3)');
+  set('st-final-dur',  finalDur.toFixed(1)+'s');
+  set('st-final-note', finalNote);
+
+  // Sync vào mobile sheet
+  set('mob-st-img-count', nImgs+' ảnh',   'var(--warn)');
+  set('mob-st-txt-count', loopCount+' đoạn', 'var(--accent)');
+  set('mob-st-img-orig',  imgDur.toFixed(1)+'s', 'var(--warn)');
+  set('mob-st-txt-orig',  textDur.toFixed(1)+'s', 'var(--accent)');
+  set('mob-st-img-after', imgAfter, isImgMaster ? 'var(--warn)' : 'var(--text2)');
+  set('mob-st-txt-after', txtAfter, !isImgMaster ? 'var(--accent)' : 'var(--text2)');
+  set('mob-st-img-action', imgAction, isImgMaster ? 'var(--success)' : 'var(--text3)');
+  set('mob-st-txt-action', txtAction, !isImgMaster ? 'var(--success)' : 'var(--text3)');
+  set('mob-st-final-dur',  finalDur.toFixed(1)+'s');
+  set('mob-st-final-note', finalNote);
+
+  // Sync nút mobile
+  const mobImgBtn  = document.getElementById('mobMasterImgBtn');
+  const mobTxtBtn  = document.getElementById('mobMasterTextBtn');
+  if(mobImgBtn) {
+    mobImgBtn.style.background = isImgMaster ? 'var(--warn)' : 'transparent';
+    mobImgBtn.style.color      = isImgMaster ? '#000' : 'var(--warn)';
+  }
+  if(mobTxtBtn) {
+    mobTxtBtn.style.background = !isImgMaster ? 'var(--accent)' : 'transparent';
+    mobTxtBtn.style.color      = !isImgMaster ? '#fff' : 'var(--accent)';
+  }
+
+  // Cập nhật FAB màu theo master
+  const fab = document.getElementById('mobMasterFab');
+  if(fab) {
+    fab.style.borderColor = isImgMaster ? 'var(--warn)' : 'var(--accent)';
+    fab.style.color       = isImgMaster ? 'var(--warn)' : 'var(--accent)';
+    fab.title             = `Master: ${isImgMaster?'ẢNH':'CHỮ'} (${finalDur.toFixed(1)}s)`;
+  }
+}
+
+function getPhrases() { return document.getElementById('correctPhrases').value.split('\n').map(s=>s.trim()).filter(s=>s); }
+
+function scheduleGenerate() {
+  clearTimeout(state.generateTimer);
+  state.generateTimer = setTimeout(generateAll, 200);
+}
+
+function generateAll() {
+  const phrases = getPhrases();
+  if(!phrases.length || !state.images.length) {
+    state.slots=[]; state.imagePeriods=[]; state.totalDur=0;
+    updateMasterUI();
+    updateStats(); renderTimeline(); updateExportSummary(); renderFullSlotList(); return;
+  }
+
+  const loopCount  = parseInt(document.getElementById('loopCount').value)||30;
+  const speedMin   = parseFloat(document.getElementById('speedMin').value)||0.10;
+  const speedMax   = parseFloat(document.getElementById('speedMax').value)||0.25;
+  const speedMode  = document.getElementById('speedMode').value;
+  const correctPct = parseInt(document.getElementById('correctPct').value)||15;
+  const correctByCount = document.getElementById('correctByCount').checked;
+  const correctCount   = parseInt(document.getElementById('correctCount').value)||5;
+
+  // ── STEP 1: Tính slotDurs cho mỗi đoạn chữ ──────────────────────────────
+  const slotDurs = [];
+  for(let i=0; i<loopCount; i++){
+    const progress = loopCount > 1 ? i/(loopCount-1) : 0;
+    let d;
+    if     (speedMode==='constant')    d = (speedMin+speedMax)/2;
+    else if(speedMode==='accelerate')  d = speedMax - (speedMax-speedMin)*progress;
+    else if(speedMode==='decelerate')  d = speedMin + (speedMax-speedMin)*progress;
+    else                                d = speedMin + Math.random()*(speedMax-speedMin);
+    d = Math.max(speedMin, Math.min(speedMax, d));
+    slotDurs.push(d);
+  }
+
+  const imgNaturalDur = calcImgTotalDur(); // tổng thời gian ảnh tự nhiên
+  const textNaturalDur = slotDurs.reduce((a,b)=>a+b,0); // tổng thời gian chữ tự nhiên
+
+  let totalDur;
+  let finalSlotDurs = [...slotDurs];
+  let imgWeights = state.images.map(img =>
+    img.dur==='fixed' ? img.fixedDur : (img.rndMin + img.rndMax) / 2
+  );
+
+  if(window._masterMode === 'image') {
+    // ẢNH là master: totalDur = imgNaturalDur
+    totalDur = imgNaturalDur;
+
+    if(textNaturalDur < totalDur) {
+      // Chữ ngắn hơn → lặp lại các slot cho đến khi đủ
+      finalSlotDurs = [];
+      let t = 0;
+      let si = 0;
+      while(t < totalDur) {
+        const d = slotDurs[si % slotDurs.length];
+        // Slot cuối: cắt nếu vượt quá
+        if(t + d > totalDur + 0.001) {
+          // bỏ slot cuối nhỏ hơn min → dừng
+          break;
+        }
+        finalSlotDurs.push(d);
+        t += d;
+        si++;
+      }
+      // Nếu không đủ slot, thêm 1 slot cuối bằng phần dư
+      if(t < totalDur - 0.001) {
+        finalSlotDurs.push(totalDur - t);
+      }
+    } else {
+      // Chữ dài hơn hoặc bằng → cắt bớt slot
+      finalSlotDurs = [];
+      let t = 0;
+      for(let i=0; i<slotDurs.length; i++){
+        const d = slotDurs[i];
+        if(t + d > totalDur + 0.001) {
+          // thêm slot cuối bằng phần dư nếu đủ lớn
+          if(totalDur - t > speedMin * 0.5) finalSlotDurs.push(totalDur - t);
+          break;
+        }
+        finalSlotDurs.push(d);
+        t += d;
+        if(Math.abs(t - totalDur) < 0.001) break;
+      }
+    }
+
+    // Ảnh dùng thời gian tự nhiên của chúng
+    const weightSum = imgWeights.reduce((a,b)=>a+b,0)||1;
+    state.imagePeriods = [];
+    let t = 0;
+    state.images.forEach((img, i) => {
+      const imgDur = (imgWeights[i] / weightSum) * totalDur;
+      state.imagePeriods.push({ imgIdx:i, src:img.src, startTime:t, dur:imgDur, _imgEl:img._imgEl });
+      t += imgDur;
+    });
+
+  } else {
+    // CHỮ là master: totalDur = textNaturalDur, giữ nguyên slotDurs
+    totalDur = textNaturalDur;
+    finalSlotDurs = [...slotDurs];
+
+    // Ảnh: GIỮ thời gian từng ảnh, nhưng lặp lại hoặc cắt bớt để khớp totalDur
+    // Bước 1: build mảng ảnh lặp lại cho đến khi đủ thời gian
+    state.imagePeriods = [];
+    let t = 0;
+    let imgLoopIdx = 0;
+    const nImg = state.images.length;
+    if(nImg > 0) {
+      while(t < totalDur - 0.001) {
+        const img = state.images[imgLoopIdx % nImg];
+        const naturalDur = img.dur==='fixed' ? img.fixedDur : (img.rndMin + img.rndMax) / 2;
+        const remaining = totalDur - t;
+        // Nếu ảnh này vượt quá → cắt đúng tại mốc totalDur
+        const imgDur = naturalDur <= remaining ? naturalDur : remaining;
+        state.imagePeriods.push({
+          imgIdx: imgLoopIdx % nImg,
+          src: img.src,
+          startTime: t,
+          dur: imgDur,
+          _imgEl: img._imgEl
+        });
+        t += imgDur;
+        imgLoopIdx++;
+        // an toàn: nếu có ảnh thời gian 0 tránh vòng vô hạn
+        if(naturalDur < 0.001) break;
+      }
+    }
+  }
+
+  state.totalDur = totalDur;
+  const finalLoopCount = finalSlotDurs.length;
+
+  // correctByCount: scatter correct slots randomly
+  let correctSet = new Set();
+  if(correctByCount){
+    const cc = Math.min(correctCount, finalLoopCount);
+    const allIdxs = Array.from({length:finalLoopCount},(_,i)=>i);
+    for(let k=0; k<cc; k++){
+      const j = k + Math.floor(Math.random()*(finalLoopCount-k));
+      [allIdxs[k],allIdxs[j]]=[allIdxs[j],allIdxs[k]];
+    }
+    for(let k=0; k<cc; k++) correctSet.add(allIdxs[k]);
+  }
+
+  // Step 3: Build slots — each slot's startTime comes from cumulative finalSlotDurs
+  state.slots = [];
+  let slotStart = 0;
+  for(let slotIdx=0; slotIdx<finalLoopCount; slotIdx++){
+    const dur = finalSlotDurs[slotIdx];
+
+    // Which image period covers the midpoint of this slot?
+    const midTime = slotStart + dur/2;
+    let period = state.imagePeriods[0];
+    for(let pi=state.imagePeriods.length-1; pi>=0; pi--){
+      if(state.imagePeriods[pi].startTime <= midTime){ period=state.imagePeriods[pi]; break; }
+    }
+
+    const phrase = phrases[slotIdx % phrases.length];
+    const words  = phrase.split(/\s+/);
+
+    // ── Bug 3 fix applied ──
+    let isCorrect;
+    if(correctByCount) isCorrect = correctSet.has(slotIdx);
+    else               isCorrect = (Math.random()*100 < correctPct);
+
+    // ── Bug 5: preserve _isManualWrong slots from a previous applyWrongPhrases() call ──
+    //   We do NOT touch an existing slot that has _isManualWrong set AND same index.
+    //   Because generateAll() rebuilds everything, manual overrides must be re-applied
+    //   afterwards — we store the intent in state.pendingManualWrong so applyWrongPhrases
+    //   can be re-run automatically if the user had previously clicked Apply.
+    const displayWords = isCorrect ? words : generateWrongWords(words);
+
+    state.slots.push({
+      slotIdx, imgIdx:period.imgIdx, src:period.src, _imgEl:period._imgEl,
+      slotDur: dur,           // ← real duration used for playback
+      animDur: dur,           // kept for compatibility
+      displayWords, isCorrect, phrase,
+      startTime: slotStart
+    });
+    slotStart += dur;
+  }
+
+  // ── Bug 5: re-apply manual wrong phrases automatically if user had set them ──
+  _reapplyManualWrongIfSet();
+
+  document.getElementById('totalDurDisplay').textContent = totalDur.toFixed(1)+'s';
+  document.getElementById('totalSlotsDisplay').textContent = state.slots.length;
+  updateMasterUI();
+  updateStats();
+  renderTimeline();
+  updateExportSummary();
+  renderQuickPreview();
+  renderFullSlotList();
+  updateSpeedInfo();
+}
+
+// ===================== PERCEPTION TRAP ENGINE =====================
+const PERCEPTION_DATA = {
+  semanticGroups: {
+    money:    ['tiền','tài lộc','phúc','vận','lộc','tài'],
+    flow:     ['vào','đến','tuôn','đổ','chảy','tới','về'],
+    water:    ['nước','suối','mưa','sông','biển','gió'],
+    luck:     ['may mắn','phúc','lộc','tài','vận','duyên'],
+    full:     ['đầy','tràn','ngập','nhiều','dồi dào'],
+    out:      ['ra','đi','mất','rời','thoát'],
+    good:     ['tốt','đẹp','hay','giỏi','tuyệt'],
+    surprise: ['deadline','wifi','điện','drama','trend','viral','meme','ping']
+  },
+  oppositePairs: {
+    'vào':'ra','ra':'vào','đến':'đi','đi':'đến','tới':'lui',
+    'đầy':'vơi','may':'xui','tốt':'xấu','đúng':'sai',
+    'tăng':'giảm','lên':'xuống','thắng':'thua','được':'mất',
+    'nhiều':'ít','sớm':'muộn','trước':'sau'
+  },
+  knownPhrases: [
+    ['Phúc','lộc','đầy','nhà'],
+    ['May','mắn','tới','rồi'],
+    ['Tài','lộc','như','suối'],
+    ['Tiền','tài','dồi','dào'],
+    ['Vận','may','về','đây'],
+    ['Đại','phát','tài','lộc'],
+    ['Lộc','vào','cửa','nhà']
+  ],
+  humourWords: ['deadline','wifi','điện','drama','trend','viral','meme','ping','flex','ship']
+};
+
+const perceptionTrapModes = {
+  semanticTwist(words) {
+    const ws = [...words];
+    const data = PERCEPTION_DATA.semanticGroups;
+    // find a word that belongs to a group
+    const candidates = [];
+    ws.forEach((w,i) => {
+      for(const [grp, list] of Object.entries(data)) {
+        const norm = w.toLowerCase();
+        if(list.includes(norm)) candidates.push({i, grp, norm});
+      }
+    });
+    if(!candidates.length) return null;
+    const pick = candidates[Math.floor(Math.random()*candidates.length)];
+    const pool = data[pick.grp].filter(x => x !== pick.norm);
+    if(!pool.length) return null;
+    const replacement = pool[Math.floor(Math.random()*pool.length)];
+    ws[pick.i] = replacement.charAt(0).toUpperCase() + replacement.slice(1);
+    return ws;
+  },
+  predictionTrap(words) {
+    if(words.length < 2) return null;
+    const ws = [...words];
+    const data = PERCEPTION_DATA.semanticGroups;
+    const lastIdx = ws.length - 1;
+    const last = ws[lastIdx].toLowerCase();
+    for(const list of Object.values(data)) {
+      if(list.includes(last)) {
+        const pool = list.filter(x => x !== last);
+        if(pool.length) {
+          const rep = pool[Math.floor(Math.random()*pool.length)];
+          ws[lastIdx] = rep.charAt(0).toUpperCase() + rep.slice(1);
+          return ws;
+        }
+      }
+    }
+    // fallback: swap last word with water group
+    const water = PERCEPTION_DATA.semanticGroups.water.filter(x=>x!==last);
+    ws[lastIdx] = water[Math.floor(Math.random()*water.length)];
+    ws[lastIdx] = ws[lastIdx].charAt(0).toUpperCase() + ws[lastIdx].slice(1);
+    return ws;
+  },
+  phraseHybrid(words) {
+    const phrases = PERCEPTION_DATA.knownPhrases;
+    const phraseB = phrases[Math.floor(Math.random()*phrases.length)];
+    const cut = Math.floor(Math.random()*(words.length-1))+1;
+    const result = [...words.slice(0,cut), ...phraseB.slice(cut)];
+    if(result.join(' ').toLowerCase() === words.join(' ').toLowerCase()) return null;
+    return result;
+  },
+  rhythmTrap(words) {
+    // keep word count, swap one word with similar-syllable word
+    return perceptionTrapModes.semanticTwist(words);
+  },
+  twistEnding(words) {
+    if(words.length < 2) return null;
+    const ws = [...words];
+    const humour = PERCEPTION_DATA.humourWords;
+    ws[ws.length-1] = humour[Math.floor(Math.random()*humour.length)];
+    ws[ws.length-1] = ws[ws.length-1].charAt(0).toUpperCase() + ws[ws.length-1].slice(1);
+    return ws;
+  },
+  oppositeTrap(words) {
+    const ws = [...words];
+    const pairs = PERCEPTION_DATA.oppositePairs;
+    const candidates = ws.map((w,i)=>({i,w})).filter(({w})=>pairs[w.toLowerCase()]);
+    if(!candidates.length) return null;
+    const pick = candidates[Math.floor(Math.random()*candidates.length)];
+    const opp = pairs[pick.w.toLowerCase()];
+    ws[pick.i] = opp.charAt(0).toUpperCase() + opp.slice(1);
+    return ws;
+  },
+  emotionTrap(words) {
+    const ws = [...words];
+    const humour = PERCEPTION_DATA.humourWords;
+    const ri = Math.floor(Math.random()*ws.length);
+    ws[ri] = humour[Math.floor(Math.random()*humour.length)];
+    ws[ri] = ws[ri].charAt(0).toUpperCase() + ws[ri].slice(1);
+    if(ws.join(' ').toLowerCase() === words.join(' ').toLowerCase()) return null;
+    return ws;
+  }
+};
+
+const PERCEPTION_WEIGHTS = {
+  semanticTwist:20, predictionTrap:20, phraseHybrid:15,
+  rhythmTrap:15, twistEnding:10, oppositeTrap:10, emotionTrap:10
+};
+const PT_ID_MAP = {
+  semanticTwist:'pt-semantic', predictionTrap:'pt-prediction',
+  phraseHybrid:'pt-hybrid', rhythmTrap:'pt-rhythm',
+  twistEnding:'pt-twist', oppositeTrap:'pt-opposite',
+  emotionTrap:'pt-emotion'
+};
+
+// Bug 2 fix: read perception weights from UI sliders instead of hardcoded constants
+function updatePerceptionWeightsFromUI() {
+  const ptKeys = ['semantic','prediction','hybrid','rhythm','twist','opposite','emotion'];
+  ptKeys.forEach(k => {
+    const cb = document.getElementById('pt-'+k);
+    const sl = document.getElementById('pw-'+k);
+    if(cb && sl) {
+      PERCEPTION_WEIGHTS[k==='semantic'?'semanticTwist':
+        k==='prediction'?'predictionTrap':
+        k==='hybrid'?'phraseHybrid':
+        k==='rhythm'?'rhythmTrap':
+        k==='twist'?'twistEnding':
+        k==='opposite'?'oppositeTrap':'emotionTrap'] = cb.checked ? parseInt(sl.value)||1 : 0;
+    }
+  });
+  renderPerceptionDemo();
+}
+
+function pickPerceptionTrap() {
+  const active = Object.entries(PERCEPTION_WEIGHTS).filter(([,v]) => v > 0).filter(([k]) => {
+    const el = document.getElementById(PT_ID_MAP[k]);
+    return el ? el.checked : true;
+  });
+  if(!active.length) return null;
+  const total = active.reduce((s,[,v])=>s+v,0);
+  let r = Math.random()*total, cum=0;
+  for(const [k,v] of active){ cum+=v; if(r<cum) return k; }
+  return active[0][0];
+}
+
+function applyPerceptionTrap(words) {
+  for(let attempt=0; attempt<8; attempt++) {
+    const mode = pickPerceptionTrap();
+    if(!mode) break;
+    const fn = perceptionTrapModes[mode];
+    if(!fn) continue;
+    const result = fn(words);
+    if(result && result.join(' ').toLowerCase() !== words.join(' ').toLowerCase()) return result;
+  }
+  return words;
+}
+
+function togglePerceptionSub() {
+  const cb = document.getElementById('w-perception');
+  const sub = document.getElementById('perception-sub');
+  const demo = document.getElementById('perception-examples');
+  if(cb && cb.checked) {
+    sub.style.maxHeight = '300px';
+    sub.style.opacity = '1';
+    if(demo) demo.style.display='';
+  } else {
+    sub.style.maxHeight = '0';
+    sub.style.opacity = '0';
+    if(demo) demo.style.display='none';
+  }
+}
+
+// ===================== PERCEPTION DEMO RENDERER =====================
+const PERCEPTION_DEMO_DATA = [
+  { id:'pt-semantic',  label:'Lệch nghĩa',        example:'Tiền Đến Như Nước' },
+  { id:'pt-prediction',label:'Bẫy dự đoán',       example:'Tiền Vào Như Mưa' },
+  { id:'pt-hybrid',    label:'Trộn câu',           example:'Tiền Vào Đầy Nhà' },
+  { id:'pt-rhythm',    label:'Bẫy nhịp',           example:'Tiền Tới Như Suối' },
+  { id:'pt-twist',     label:'Cuối câu bất ngờ',   example:'Tiền Vào Như Wifi' },
+  { id:'pt-opposite',  label:'Đối nghĩa',          example:'Tiền Ra Như Nước' },
+  { id:'pt-emotion',   label:'Hài hước',           example:'Tiền Vào Như Deadline' }
+];
+const PERCEPTION_DEMO_EXTRA = {
+  'pt-semantic':  ['Tiền Chảy Như Nước','Tài Lộc Vào Như Suối','Tiền Đổ Như Mưa'],
+  'pt-prediction':['Tiền Vào Như Gió','Tiền Vào Như Biển','May Mắn Tới Như Nước'],
+  'pt-hybrid':    ['Phúc Lộc Như Nước','Tiền Vào Đầy Nhà','Vận May Như Suối'],
+  'pt-rhythm':    ['Tiền Tới Như Suối','Lộc Vào Như Nước','Tài Đến Như Mưa'],
+  'pt-twist':     ['Tiền Vào Như Điện','Tiền Vào Như Drama','Lộc Tới Như Trend'],
+  'pt-opposite':  ['Tiền Ra Như Nước','May Mắn Đi Rồi','Lộc Ra Như Suối'],
+  'pt-emotion':   ['Drama Đầy Nhà','Tiền Vào Như Deadline','Lộc Tới Như Wifi']
+};
+
+function renderPerceptionDemo() {
+  const container = document.getElementById('perception-demo-list');
+  if(!container) return;
+  const perceptionOn = document.getElementById('w-perception');
+  if(perceptionOn && !perceptionOn.checked) { container.innerHTML=''; return; }
+  container.innerHTML = '';
+  PERCEPTION_DEMO_DATA.forEach(item => {
+    const cb = document.getElementById(item.id);
+    if(!cb || !cb.checked) return;
+    const pool = PERCEPTION_DEMO_EXTRA[item.id] || [];
+    const example = pool.length ? pool[Math.floor(Math.random()*pool.length)] : item.example;
+    const row = document.createElement('div');
+    row.style.cssText='background:var(--bg3);border:1px solid var(--border2);border-radius:7px;padding:7px 10px;';
+    row.innerHTML = `<div style="font-size:10px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">${item.label}</div>`+
+      `<div style="font-size:13px;font-weight:700;color:var(--text)">${example}</div>`;
+    container.appendChild(row);
+  });
+}
+
+// auto-refresh demo on checkbox change
+document.addEventListener('DOMContentLoaded', () => {
+  const ids = ['w-perception','pt-semantic','pt-prediction','pt-hybrid','pt-rhythm','pt-twist','pt-opposite','pt-emotion'];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('change', renderPerceptionDemo);
+  });
+  renderPerceptionDemo();
+});
+
+// ===================== END PERCEPTION TRAP ENGINE =====================
+
+function generateWrongWords(words) {
+  // Only include enabled (checked) error types in the weighted pool
+  const chk = (id) => { const el=document.getElementById(id); return el ? el.checked : false; };
+  const rawRatios = {
+    missing: chk('w-missing')   ? (parseInt(document.getElementById('r-missing').value)||40) : 0,
+    extra:   chk('w-extra')     ? (parseInt(document.getElementById('r-extra').value)||20)   : 0,
+    swap:    chk('w-swap')      ? (parseInt(document.getElementById('r-swap').value)||20)    : 0,
+    similar: chk('w-perception')? (parseInt(document.getElementById('r-similar').value)||10) : 0,
+    blur:    chk('w-blur2')     ? (parseInt(document.getElementById('r-blur').value)||5)     : 0,
+    near:    chk('w-near')      ? (parseInt(document.getElementById('r-near').value)||5)     : 0
+  };
+  const total = Object.values(rawRatios).reduce((a,b)=>a+b,0);
+  if(total === 0) {
+    // All disabled: shuffle as last-resort fallback
+    const fb=[...words]; fb.sort(()=>Math.random()-.5); return fb;
+  }
+  let rand = Math.random()*total, cum=0, type='swap';
+  for(const [k,v] of Object.entries(rawRatios)){ if(v>0){ cum+=v; if(rand<cum){type=k;break;} } }
+  const ws=[...words];
+  switch(type){
+    case 'missing':{
+      if(ws.length<=1) return ws;
+      const ri=Math.floor(Math.random()*ws.length);
+      return ws.filter((_,i)=>i!==ri);
+    }
+    case 'extra':{
+      const ex=['Mưa','Gió','Phát','Đạt','Ngay','Thôi','Lớn','Nhiều','Nhanh'];
+      const ins=Math.floor(Math.random()*(ws.length+1));
+      ws.splice(ins,0,ex[Math.floor(Math.random()*ex.length)]);
+      return ws;
+    }
+    case 'swap':{
+      if(ws.length<2) return ws;
+      // Pick 2 different random positions (not necessarily adjacent)
+      let a=Math.floor(Math.random()*ws.length), b;
+      do{ b=Math.floor(Math.random()*ws.length); } while(b===a);
+      [ws[a],ws[b]]=[ws[b],ws[a]];
+      return ws;
+    }
+    case 'similar':{
+      return applyPerceptionTrap(ws);
+    }
+    case 'blur':{
+      const ri=Math.floor(Math.random()*ws.length);
+      return ws.map((w,i)=>i===ri ? w.slice(0,Math.max(1,w.length-1))+'_' : w);
+    }
+    case 'near':{
+      const ri=Math.floor(Math.random()*ws.length);
+      return ws.map((w,i)=>i===ri ? w.slice(0,Math.max(1,w.length-1)) : w);
+    }
+    default: return ws;
+  }
+}
+
+function updateSpeedInfo() {
+  const n = state.slots.length;
+  const t = state.totalDur;
+  const imgN = state.imagePeriods.length;
+  const avgImg = imgN>0?(t/imgN).toFixed(1):0;
+  document.getElementById('estSlots').textContent = n;
+  document.getElementById('estImgDur').textContent = '~'+avgImg+'s';
+  document.getElementById('estTotal').textContent = '~'+t.toFixed(1)+'s';
+
+  // Bug 6 fix: also update the speed info label in tab-speed to match reality
+  const speedMin = parseFloat(document.getElementById('speedMin').value)||0.10;
+  const speedMax = parseFloat(document.getElementById('speedMax').value)||0.25;
+  const speedMode = document.getElementById('speedMode').value;
+  const modeLabel = {constant:'đều',accelerate:'tăng dần',decelerate:'giảm dần',random:'ngẫu nhiên'}[speedMode]||speedMode;
+  const infoEl = document.getElementById('speedInfo');
+  if(infoEl) infoEl.textContent = `Mỗi đoạn: ${speedMin}–${speedMax}s (${modeLabel}) • Tổng video: ~${t.toFixed(1)}s`;
+}
+
+// ===================== CANVAS / PREVIEW =====================
+const canvas = document.getElementById('previewCanvas');
+const ctx = canvas.getContext('2d');
+
+function changeRatio() {
+  const mobModal = document.getElementById('mobCanvasModal');
+  const inMobModal = mobModal && mobModal.classList.contains('open');
+  const r = inMobModal
+    ? (document.getElementById('previewRatioMob')?.value || document.getElementById('previewRatio').value)
+    : document.getElementById('previewRatio').value;
+  const center = inMobModal
+    ? document.getElementById('mobCanvasCenter')
+    : document.getElementById('previewCenter');
+  if(!center) return;
+  const maxH = center.clientHeight - 32;
+  const maxW = center.clientWidth - 32;
+  const wrapper = document.getElementById('canvasWrapper');
+  let cw, ch, dw, dh;
+  if(r==='916'){ cw=270;ch=480; const s=Math.min(maxW/cw,maxH/ch); dw=Math.round(cw*s);dh=Math.round(ch*s); }
+  else if(r==='169'){ cw=480;ch=270; const s=Math.min(maxW/cw,maxH/ch); dw=Math.round(cw*s);dh=Math.round(ch*s); }
+  else { cw=ch=360; const s=Math.min(maxW/cw,maxH/ch); dw=dh=Math.round(cw*s); }
+  if(maxW<=0||maxH<=0){cw=270;ch=480;dw=270;dh=480;}
+  canvas.width=cw; canvas.height=ch;
+  canvas.style.width=dw+'px'; canvas.style.height=dh+'px';
+  wrapper.style.width=dw+'px'; wrapper.style.height=dh+'px';
+  if(state.slots.length) drawCurrentFrame();
+}
+
+function drawCurrentFrame() {
+  let slot = null;
+  for(let i=state.slots.length-1;i>=0;i--){ if(state.slots[i].startTime<=state.currentTime){slot=state.slots[i];break;} }
+  if(slot) { const prog=(state.currentTime-slot.startTime)/slot.slotDur; drawSlot(slot,Math.min(1,prog)); }
+  else { ctx.fillStyle='#111'; ctx.fillRect(0,0,canvas.width,canvas.height); }
+}
+
+function drawSlot(slot, progress) {
+  ctx.fillStyle='#111'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  // Draw image
+  const imgEl = slot._imgEl || (state.images[slot.imgIdx]?state.images[slot.imgIdx]._imgEl:null);
+  if(imgEl && imgEl.complete && imgEl.naturalWidth>0) {
+    const sc = Math.max(canvas.width/imgEl.width, canvas.height/imgEl.height);
+    let sw=imgEl.width*sc, sh=imgEl.height*sc;
+    let sx=(canvas.width-sw)/2, sy=(canvas.height-sh)/2;
+    const mot = state.images[slot.imgIdx]?.motion||'none';
+    const spd = (parseInt(document.getElementById('motionSpeed').value)||50)/100;
+    if(mot==='zoomin'){ const s=1+progress*0.15*spd; sw*=s;sh*=s;sx=(canvas.width-sw)/2;sy=(canvas.height-sh)/2; }
+    else if(mot==='zoomout'){ const s=1.15-progress*0.15*spd; sw*=s;sh*=s;sx=(canvas.width-sw)/2;sy=(canvas.height-sh)/2; }
+    else if(mot==='panleft'){ sx-=progress*40*spd; }
+    else if(mot==='panright'){ sx+=progress*40*spd; }
+    else if(mot==='panup'){ sy-=progress*40*spd; }
+    else if(mot==='pandown'){ sy+=progress*40*spd; }
+    ctx.drawImage(imgEl,sx,sy,sw,sh);
+  }
+  // Draw text - FIX: use textX,textY,textW,textH from state
+  drawWords(ctx, slot.displayWords, canvas.width, canvas.height);
+}
+
+// FIX: drawWords now uses textX, textY, textW from state, scaled to canvas
+function drawWords(ctx2, words, cw, ch) {
+  if(!words||!words.length) return;
+  const ts = state.textSettings;
+  const scale = cw / 1080;
+
+  const fs = Math.round(ts.fontSize * scale);
+  const fontStr = `${ts.italic?'italic ':''} ${ts.bold?'800':'400'} ${fs}px ${ts.fontFamily}`;
+  ctx2.font = fontStr.trim();
+  ctx2.textAlign = 'center';
+  ctx2.textBaseline = 'middle';
+
+  const lineH = fs * 1.35;
+  const totalH = words.length * lineH;
+
+  // Use textX, textY to determine center of text area, scaled to canvas
+  const cx = (ts.textX + ts.textW/2) * scale;  // center X of text area in canvas px
+  const cy = (ts.textY + ts.textH/2) * scale;  // center Y of text area in canvas px
+  const startY = cy - totalH/2 + lineH/2;
+
+  words.forEach((word, i) => {
+    const text = ts.uppercase ? word.toUpperCase() : word;
+    const x = cx;
+    const y = startY + i * lineH;
+
+    if(ts.shadowOpacity > 0) {
+      ctx2.shadowColor = `rgba(0,0,0,${ts.shadowOpacity/100})`;
+      ctx2.shadowBlur = ts.shadowBlur * scale;
+      ctx2.shadowOffsetY = ts.shadowDist * scale;
+    }
+    if(ts.outlineWidth > 0) {
+      ctx2.shadowColor='rgba(0,0,0,.4)'; ctx2.shadowBlur=8*scale;
+      ctx2.strokeStyle = ts.outlineColor;
+      ctx2.lineWidth = (ts.strokeWidth + ts.outlineWidth*2) * scale;
+      ctx2.lineJoin = 'round';
+      ctx2.strokeText(text, x, y);
+    }
+    ctx2.shadowColor='transparent'; ctx2.shadowBlur=0; ctx2.shadowOffsetY=0;
+    if(ts.strokeWidth > 0) {
+      ctx2.strokeStyle = ts.strokeColor;
+      ctx2.lineWidth = ts.strokeWidth * scale;
+      ctx2.lineJoin = 'round';
+      ctx2.strokeText(text, x, y);
+    }
+    ctx2.fillStyle = ts.fontColor;
+    ctx2.fillText(text, x, y);
+  });
+}
+
+// ===================== PLAYBACK =====================
+function togglePlay() {
+  if(!state.slots.length) { notify('Hãy thêm ảnh và câu chữ trước!','error'); return; }
+  state.playing = !state.playing;
+  document.getElementById('playBtn').textContent = state.playing ? '⏸' : '▶';
+  if(state.playing) {
+    if(state.currentTime >= state.totalDur) state.currentTime = 0;
+    state.lastTimestamp = null;
+    startMusicPlayback(state.currentTime);
+    requestAnimationFrame(playTick);
+  } else {
+    stopMusicPlayback();
+  }
+}
+function playTick(ts) {
+  if(!state.playing) return;
+  if(state.lastTimestamp) state.currentTime += (ts - state.lastTimestamp)/1000;
+  state.lastTimestamp = ts;
+  if(state.currentTime >= state.totalDur) {
+    state.currentTime = state.totalDur; state.playing=false;
+    document.getElementById('playBtn').textContent='▶';
+    stopMusicPlayback();
+  }
+  updatePlayUI();
+  if(state.playing) requestAnimationFrame(playTick);
+}
+function updatePlayUI() {
+  const pct = state.totalDur>0 ? state.currentTime/state.totalDur*100 : 0;
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('timeDisplay').textContent = `${fmt(state.currentTime)} / ${fmt(state.totalDur)}`;
+  drawCurrentFrame();
+  // Live text preview
+  let slot=null; for(let i=state.slots.length-1;i>=0;i--){ if(state.slots[i].startTime<=state.currentTime){slot=state.slots[i];break;} }
+  if(slot) document.getElementById('liveTextPreview').innerHTML = slot.displayWords.join('<br>');
+  // Mobile progress bar
+  const mf=document.getElementById('mobProgressFill'); if(mf) mf.style.width=pct+'%';
+  const mtd=document.getElementById('mobTimeDisplay'); if(mtd) mtd.textContent=`${fmt(state.currentTime)} / ${fmt(state.totalDur)}`;
+  const mlt=document.getElementById('mobLiveText'); if(mlt&&slot) mlt.textContent=slot.displayWords.join(' ');
+  const mpb=document.getElementById('mobPlayBtn'); if(mpb) mpb.textContent=state.playing?'⏸':'▶';
+  const fab=document.getElementById('mobPreviewFab'); if(fab&&document.getElementById('mobCanvasModal')?.classList.contains('open')) fab.textContent=state.playing?'⏸':'▶';
+}
+function seekTo(e) {
+  const tr=document.getElementById('progressTrack'); const rc=tr.getBoundingClientRect();
+  const wasPlaying = state.playing;
+  if(wasPlaying) stopMusicPlayback();
+  state.currentTime = Math.max(0,Math.min(1,(e.clientX-rc.left)/rc.width))*state.totalDur;
+  updatePlayUI();
+  if(wasPlaying) startMusicPlayback(state.currentTime);
+}
+function toggleMute(){
+  state.muted=!state.muted;
+  document.querySelector('.vol-icon').textContent=state.muted?'🔇':'🔊';
+  if(state.musicGain) state.musicGain.gain.value = state.muted ? 0 : (parseInt(document.getElementById('musicVol')?.value||70)/100);
+}
+function fmt(s){ const m=Math.floor(s/60),sec=Math.floor(s%60); return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`; }
+
+// ===================== MUSIC PLAYBACK =====================
+function startMusicPlayback(fromTime) {
+  if(!state.musicBuffer) return;
+  stopMusicPlayback();
+  const ctx2 = getAudioCtx();
+  // Resume AudioContext if suspended (browser autoplay policy)
+  if(ctx2.state === 'suspended') ctx2.resume();
+  const src = ctx2.createBufferSource();
+  src.buffer = state.musicBuffer;
+  src.loop = document.getElementById('musicLoop')?.checked !== false;
+  const gain = ctx2.createGain();
+  const vol = parseInt(document.getElementById('musicVol')?.value||70)/100;
+  gain.gain.value = state.muted ? 0 : vol;
+  src.connect(gain);
+  gain.connect(ctx2.destination);
+  const offset = fromTime % state.musicBuffer.duration;
+  src.start(0, offset);
+  state.musicSrc = src;
+  state.musicGain = gain;
+  state.musicStartCtxTime = ctx2.currentTime;
+  state.musicStartOffset = offset;
+}
+function stopMusicPlayback() {
+  if(state.musicSrc) {
+    try { state.musicSrc.stop(); } catch(e){}
+    state.musicSrc = null;
+    state.musicGain = null;
+  }
+}
+
+// ===================== FONT / STYLE SYNC =====================
+function syncFontToState() {
+  const ff = document.getElementById('fontFamily');
+  const fs = parseInt(document.getElementById('fontSize').value)||120;
+  const fc = document.getElementById('fontColor').value;
+  const wt = ff.options[ff.selectedIndex]?.dataset.weight||'800';
+  state.textSettings.fontFamily = ff.value;
+  state.textSettings.fontSize = fs;
+  state.textSettings.fontColor = fc;
+  const prev = document.getElementById('fontPreviewText');
+  prev.style.fontFamily=ff.value; prev.style.fontSize=Math.min(26,fs*0.2)+'px';
+  prev.style.fontWeight=state.textSettings.bold?'800':wt; prev.style.color=fc;
+  if(state.slots.length) drawCurrentFrame();
+}
+function syncStrokeToState() {
+  const s = state.textSettings;
+  s.strokeColor = document.getElementById('strokeColor').value;
+  s.strokeWidth = parseInt(document.getElementById('strokeWidth').value)||0;
+  s.outlineColor = document.getElementById('outlineColor').value;
+  s.outlineWidth = parseInt(document.getElementById('outlineWidth').value)||0;
+  s.shadowOpacity = parseInt(document.getElementById('shadowOpacity').value)||0;
+  s.shadowBlur = parseInt(document.getElementById('shadowBlur').value)||0;
+  s.shadowDist = parseInt(document.getElementById('shadowDist').value)||0;
+  if(state.slots.length) drawCurrentFrame();
+}
+function toggleStyle(which) {
+  const s = state.textSettings;
+  if(which==='bold'){ s.bold=!s.bold; const b=document.getElementById('boldBtn'); b.style.background=s.bold?'var(--accent)':''; b.style.color=s.bold?'#fff':''; }
+  if(which==='italic'){ s.italic=!s.italic; const b=document.getElementById('italicBtn'); b.style.fontStyle=s.italic?'italic':''; }
+  if(which==='upper'){ s.uppercase=!s.uppercase; const b=document.getElementById('upperBtn'); b.style.background=s.uppercase?'var(--accent)':''; b.style.color=s.uppercase?'#fff':''; }
+  syncFontToState();
+}
+function applyTiktokPreset() {
+  document.getElementById('fontColor').value='#111111'; document.getElementById('strokeColor').value='#ffffff';
+  document.getElementById('strokeWidth').value='30'; document.getElementById('outlineColor').value='#000000';
+  document.getElementById('outlineWidth').value='6'; document.getElementById('shadowOpacity').value='60';
+  syncFontToState(); syncStrokeToState(); notify('Preset TikTok!','success');
+}
+function applyGoldPreset() {
+  document.getElementById('fontColor').value='#ffd700'; document.getElementById('strokeColor').value='#8B6914';
+  document.getElementById('strokeWidth').value='25'; document.getElementById('outlineColor').value='#4a3000';
+  document.getElementById('outlineWidth').value='8'; document.getElementById('shadowOpacity').value='70';
+  syncFontToState(); syncStrokeToState(); notify('Preset Vàng!','success');
+}
+
+// ===================== POSITION HANDLE (FIX) =====================
+// Maps: textX,textY = top-left of text area in 1080x1920
+//       textW,textH = width/height of text area in 1080x1920
+let dragState = { active:false, mode:'move', offX:0, offY:0, startX:0, startY:0, startW:0, startH:0 };
+
+function syncPosHandleFromState() {
+  const area = document.getElementById('posPreviewArea');
+  const handle = document.getElementById('textPosHandle');
+  if(!area||!handle) return;
+  const ar = area.getBoundingClientRect();
+  if(ar.width===0) return;
+  const ts = state.textSettings;
+  const scaleX = ar.width/1080, scaleY = ar.height/1920;
+  handle.style.left = (ts.textX*scaleX)+'px';
+  handle.style.top = (ts.textY*scaleY)+'px';
+  handle.style.width = (ts.textW*scaleX)+'px';
+  handle.style.height = (ts.textH*scaleY)+'px';
+}
+
+function syncPosInputsFromState() {
+  document.getElementById('textX').value = Math.round(state.textSettings.textX);
+  document.getElementById('textY').value = Math.round(state.textSettings.textY);
+  document.getElementById('textW').value = Math.round(state.textSettings.textW);
+  document.getElementById('textH').value = Math.round(state.textSettings.textH);
+}
+
+// FIX: syncPosFromInputs reads all 4 values and updates canvas
+function syncPosFromInputs() {
+  state.textSettings.textX = parseInt(document.getElementById('textX').value)||0;
+  state.textSettings.textY = parseInt(document.getElementById('textY').value)||0;
+  state.textSettings.textW = parseInt(document.getElementById('textW').value)||200;
+  state.textSettings.textH = parseInt(document.getElementById('textH').value)||400;
+  syncPosHandleFromState();
+  if(state.slots.length) drawCurrentFrame();
+}
+
+
+document.addEventListener('mousemove', e => {
+  if(!dragState.active) return;
+  moveDrag(e.clientX, e.clientY);
+});
+document.addEventListener('mouseup', () => { dragState.active=false; });
+
+// Touch drag support for pos handle
+function startDragHandleTouch(e) {
+  e.preventDefault();
+  const t = e.touches[0];
+  startDragHandleAt(t.clientX, t.clientY, e.target);
+}
+function startDragHandle(e) {
+  startDragHandleAt(e.clientX, e.clientY, e.target);
+  e.preventDefault(); e.stopPropagation();
+}
+function startDragHandleAt(cx, cy, target) {
+  const handle = document.getElementById('textPosHandle');
+  const area = document.getElementById('posPreviewArea');
+  const hr = handle.getBoundingClientRect();
+  const atRight = cx > hr.right - 14;
+  const atBottom = cy > hr.bottom - 14;
+  dragState.active = true;
+  dragState.mode = (atRight && atBottom) ? 'resize' : 'move';
+  dragState.offX = cx - hr.left;
+  dragState.offY = cy - hr.top;
+  dragState.startW = hr.width; dragState.startH = hr.height;
+}
+document.addEventListener('touchmove', e => {
+  if(!dragState.active) return;
+  e.preventDefault();
+  const t = e.touches[0];
+  moveDrag(t.clientX, t.clientY);
+}, {passive:false});
+document.addEventListener('touchend', () => { dragState.active=false; });
+
+function moveDrag(cx, cy) {
+  const area = document.getElementById('posPreviewArea');
+  const handle = document.getElementById('textPosHandle');
+  if(!area||!handle) return;
+  const ar = area.getBoundingClientRect();
+  const scaleX = 1080/ar.width, scaleY = 1920/ar.height;
+  if(dragState.mode === 'move') {
+    let nx = cx - ar.left - dragState.offX;
+    let ny = cy - ar.top - dragState.offY;
+    nx = Math.max(0, Math.min(ar.width - handle.offsetWidth, nx));
+    ny = Math.max(0, Math.min(ar.height - handle.offsetHeight, ny));
+    handle.style.left = nx+'px'; handle.style.top = ny+'px';
+    state.textSettings.textX = Math.round(nx * scaleX);
+    state.textSettings.textY = Math.round(ny * scaleY);
+  } else {
+    let nw = cx - ar.left - parseFloat(handle.style.left);
+    let nh = cy - ar.top - parseFloat(handle.style.top);
+    nw = Math.max(20, Math.min(ar.width - parseFloat(handle.style.left), nw));
+    nh = Math.max(20, Math.min(ar.height - parseFloat(handle.style.top), nh));
+    handle.style.width = nw+'px'; handle.style.height = nh+'px';
+    state.textSettings.textW = Math.round(nw * scaleX);
+    state.textSettings.textH = Math.round(nh * scaleY);
+  }
+  syncPosInputsFromState();
+  if(state.slots.length) drawCurrentFrame();
+}
+
+function resetTextPos() {
+  state.textSettings.textX = 180; state.textSettings.textY = 600;
+  state.textSettings.textW = 720; state.textSettings.textH = 720;
+  syncPosInputsFromState(); syncPosHandleFromState();
+  if(state.slots.length) drawCurrentFrame();
+  notify('Đã đặt lại vị trí giữa','success');
+}
+function posAreaClick(e) { if(e.target.id==='posPreviewArea'){ syncPosHandleFromState(); } }
+
+// ===================== RATIO BARS =====================
+function updateRatioBars() {
+  // Bug 1 fix: map ratio keys to their controlling checkboxes
+  const keyToCb = { missing:'w-missing', extra:'w-extra', swap:'w-swap', similar:'w-perception', blur:'w-blur2', near:'w-near' };
+  const keys = ['missing','extra','swap','similar','blur','near'];
+  let total = 0;
+  keys.forEach(k => {
+    const v = parseInt(document.getElementById('r-'+k).value)||0;
+    total += v;
+    document.getElementById('bar-'+k).style.width = Math.min(100,v)+'%';
+    // Visually indicate disabled ratio rows
+    const cbEl = document.getElementById(keyToCb[k]);
+    const isEnabled = !cbEl || cbEl.checked;
+    const row = document.getElementById('r-'+k).closest('.ratio-bar-row');
+    if(row) row.style.opacity = isEnabled ? '1' : '0.35';
+    const inp = document.getElementById('r-'+k);
+    if(inp) inp.disabled = !isEnabled;
+  });
+  const el = document.getElementById('ratioTotal');
+  // Compute effective total (only enabled types)
+  const effectiveTotal = keys.reduce((acc,k) => {
+    const cbEl = document.getElementById(keyToCb[k]);
+    const isEnabled = !cbEl || cbEl.checked;
+    return acc + (isEnabled ? (parseInt(document.getElementById('r-'+k).value)||0) : 0);
+  }, 0);
+  el.textContent = (total===100?'✓':'✗')+` Tổng: ${total}%` + (effectiveTotal!==total ? ` (hiệu lực: ${effectiveTotal}%)` : '');
+  el.className = 'ratio-total '+(total===100?'ok':'bad');
+  if(total===100) scheduleGenerate();
+}
+
+// Bug 1 fix: sync ratio bars when checkboxes change
+document.addEventListener('change', e => {
+  const syncIds = ['w-missing','w-extra','w-swap','w-perception','w-blur2','w-near'];
+  if(syncIds.includes(e.target.id)) { updateRatioBars(); scheduleGenerate(); }
+});
+
+// ===================== PHRASE =====================
+function updatePhraseCount() {
+  const phrases = getPhrases();
+  document.getElementById('phraseCount').textContent = phrases.length+'/100 câu';
+}
+function getWrongPhrases() {
+  const el = document.getElementById('wrongPhrases');
+  if(!el) return [];
+  return el.value.split('\n').map(s=>s.trim()).filter(s=>s);
+}
+function updateWrongPctDisplay() {
+  const pct = parseInt(document.getElementById('wrongManualPct').value)||0;
+  document.getElementById('wrongManualPctVal').textContent = pct+'%';
+  document.getElementById('wrongManualPctLabel').textContent = pct+'%';
+  document.getElementById('wrongAutoPctLabel').textContent = (100-pct)+'%';
+}
+// ── Bug 5 fix: persist manual-wrong intent so generateAll can re-apply it ──
+// Stored as: state._manualWrongIntent = { list:[...], pct:50 } | null
+function _reapplyManualWrongIfSet() {
+  if(!state._manualWrongIntent) return;
+  const { list, pct } = state._manualWrongIntent;
+  if(!list.length || !state.slots.length) return;
+  const wrongIdxs = state.slots.map((s,i)=>s.isCorrect?-1:i).filter(i=>i>=0);
+  if(!wrongIdxs.length) return;
+  const shuffled = [...wrongIdxs].sort(()=>Math.random()-.5);
+  const countManual = Math.round(shuffled.length * pct / 100);
+  shuffled.slice(0, countManual).forEach(idx => {
+    const phrase = list[Math.floor(Math.random()*list.length)];
+    const words = phrase.split(/\s+/);
+    state.slots[idx].displayWords = words;
+    state.slots[idx].isCorrect = false;
+    state.slots[idx]._isManualWrong = true;
+  });
+  shuffled.slice(countManual).forEach(idx => { delete state.slots[idx]._isManualWrong; });
+}
+
+function applyWrongPhrases() {
+  const wrongList = getWrongPhrases();
+  if(!wrongList.length) { notify('Chưa nhập câu sai thủ công!','error'); return; }
+  if(!state.slots.length) { notify('Chưa có video! Thêm ảnh trước.','error'); return; }
+
+  const manualPct = parseInt(document.getElementById('wrongManualPct').value)||50;
+
+  // ── Bug 5 fix: save intent so future generateAll() re-applies automatically ──
+  state._manualWrongIntent = { list: wrongList, pct: manualPct };
+
+  const wrongSlotIdxs = state.slots.map((s,i)=>s.isCorrect?-1:i).filter(i=>i>=0);
+  if(!wrongSlotIdxs.length) { notify('Không có slot sai nào để thay thế!','error'); return; }
+  const shuffled = [...wrongSlotIdxs].sort(()=>Math.random()-.5);
+  const countManual = Math.round(shuffled.length * manualPct / 100);
+  let applied = 0;
+  shuffled.slice(0, countManual).forEach(idx => {
+    const phrase = wrongList[Math.floor(Math.random()*wrongList.length)];
+    const words = phrase.split(/\s+/);
+    state.slots[idx].displayWords = words;
+    state.slots[idx].isCorrect = false;
+    state.slots[idx]._isManualWrong = true;
+    applied++;
+  });
+  shuffled.slice(countManual).forEach(idx => { delete state.slots[idx]._isManualWrong; });
+
+  renderFullSlotList(); renderQuickPreview(); updateStats();
+  const statusEl = document.getElementById('wrongApplyStatus');
+  statusEl.textContent = `✓ Đã áp dụng ${applied}/${wrongSlotIdxs.length} slot sai • Tự động giữ khi regenerate`;
+  statusEl.style.color = 'var(--success)';
+  notify(`Áp dụng ${applied} câu sai thủ công!`, 'success');
+  autoSave();
+}
+document.addEventListener('input', e => {
+  if(e.target.id==='correctPhrases'){updatePhraseCount();scheduleGenerate();}
+  if(e.target.id==='wrongPhrases'){
+    const list = getWrongPhrases();
+    const el = document.getElementById('wrongPhraseCount');
+    if(el) el.textContent = list.length + ' câu sai';
+    // Clear intent if textarea is emptied
+    if(!list.length) {
+      state._manualWrongIntent = null;
+      const st = document.getElementById('wrongApplyStatus');
+      if(st) { st.textContent = ''; }
+    }
+  }
+  if(e.target.id==='correctPct'||e.target.id==='correctCount'||e.target.id==='loopCount') scheduleGenerate();
+  if(e.target.id==='speedMin'||e.target.id==='speedMax'||e.target.id==='speedMode') { updateMasterUI(); scheduleGenerate(); }
+});
+
+// ===================== TIMELINE =====================
+function renderTimeline() {
+  const sceneTr = document.getElementById('tlScenes');
+  const textTr = document.getElementById('tlText');
+  const ruler = document.getElementById('tlRuler');
+  sceneTr.innerHTML=''; textTr.innerHTML=''; ruler.innerHTML='';
+  const total = state.totalDur||1;
+
+  // Ruler
+  const step = Math.max(1,Math.floor(total/8));
+  for(let t2=0;t2<=total;t2+=step){
+    const d=document.createElement('div');
+    d.style.cssText=`position:absolute;left:${t2/total*100}%;font-size:9px;color:var(--text3);transform:translateX(-50%);top:1px`;
+    d.textContent=t2.toFixed(0)+'s'; ruler.appendChild(d);
+  }
+  if(!state.imagePeriods.length) return;
+
+  const colors=['#7c3aed','#4f46e5','#0891b2','#059669','#d97706','#dc2626','#db2777'];
+  // Image periods
+  state.imagePeriods.forEach((p,i)=>{
+    const pct=(p.startTime/total*100).toFixed(2);
+    const wPct=(p.dur/total*100).toFixed(2);
+    const sb=document.createElement('div');
+    sb.style.cssText=`position:absolute;left:${pct}%;width:${wPct}%;height:30px;top:2px;background:${colors[p.imgIdx%colors.length]};border-radius:3px;overflow:hidden;border-right:1px solid var(--bg)`;
+    sb.title=`Ảnh ${p.imgIdx+1}: ${p.dur.toFixed(1)}s`;
+    if(p._imgEl&&p._imgEl.complete){ const im=document.createElement('img'); im.src=p.src; im.style.cssText='width:100%;height:100%;object-fit:cover;opacity:.5'; sb.appendChild(im); }
+    sceneTr.appendChild(sb);
+  });
+  // Slots
+  state.slots.forEach(slot=>{
+    const pct=(slot.startTime/total*100).toFixed(2);
+    const wPct=(slot.slotDur/total*100).toFixed(2);
+    const tb=document.createElement('div');
+    tb.style.cssText=`position:absolute;left:${pct}%;width:calc(${wPct}% - 1px);height:30px;top:2px;background:${slot.isCorrect?'rgba(34,197,94,.3)':'rgba(239,68,68,.22)'};border-radius:2px;border:1px solid ${slot.isCorrect?'rgba(34,197,94,.5)':'rgba(239,68,68,.4)'}`;
+    tb.title=(slot.isCorrect?'✓ ':'✗ ')+slot.displayWords.join(' ');
+    textTr.appendChild(tb);
+  });
+  // Audio bar
+  const aud=document.getElementById('tlAudio');
+  aud.innerHTML=`<div style="position:absolute;inset:4px 0;background:linear-gradient(90deg,var(--accent2),var(--accent),var(--accentg));border-radius:3px;opacity:.5"></div>`;
+}
+
+// ===================== STATS =====================
+function updateStats() {
+  const correct = state.slots.filter(s=>s.isCorrect).length;
+  document.getElementById('statSlots').textContent = state.slots.length;
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statDur').textContent = state.totalDur.toFixed(1)+'s';
+  document.getElementById('statImages').textContent = state.images.length;
+  document.getElementById('totalDurDisplay').textContent = state.totalDur.toFixed(1)+'s';
+  document.getElementById('totalSlotsDisplay').textContent = state.slots.length;
+  if(state.slots.length) { setTimeout(drawCurrentFrame, 50); }
+}
+
+function renderQuickPreview() {
+  const el = document.getElementById('quickSlotPreview');
+  el.innerHTML = state.slots.slice(0,24).map(s=>`
+    <div style="background:${s.isCorrect?'rgba(34,197,94,.15)':'rgba(239,68,68,.1)'};border:1px solid ${s.isCorrect?'rgba(34,197,94,.4)':'rgba(239,68,68,.3)'};border-radius:4px;padding:2px 5px;font-size:9px;color:${s.isCorrect?'var(--success)':'var(--danger)'}" title="${s.displayWords.join(' ')}">
+      ${s.isCorrect?'✓':'✗'} ${s.displayWords[0]||''}
+    </div>`).join('')+(state.slots.length>24?`<div style="font-size:9px;color:var(--text3)">+${state.slots.length-24}</div>`:'');
+}
+
+function renderFullSlotList() {
+  const el = document.getElementById('fullSlotList');
+  if(!el) return;
+  const countEl = document.getElementById('slotListCount');
+  if(countEl) countEl.textContent = state.slots.length;
+  if(!state.slots.length) { el.innerHTML='<div style="color:var(--text3);font-size:11px;text-align:center;padding:20px">Chưa có dữ liệu. Hãy thêm ảnh và câu chữ.</div>'; return; }
+
+  el.innerHTML = state.slots.map((s, i) => {
+    const wordsHtml = s.displayWords.map((w, wi) => {
+      const correctWords = s.phrase.split(/\s+/);
+      const isWordCorrect = correctWords[wi] === w;
+      const colorStyle = s.isCorrect ? 'color:var(--success)' : (isWordCorrect ? 'color:var(--text)' : 'color:var(--danger)');
+      return `<span style="${colorStyle};font-weight:700;font-size:11px">${w}</span>`;
+    }).join(' ');
+    const timeStr = s.startTime.toFixed(1)+'s';
+    const imgNum = s.imgIdx + 1;
+    return `<div id="slotrow-${i}" style="background:${s.isCorrect?'rgba(34,197,94,.08)':'rgba(239,68,68,.06)'};border:1px solid ${s.isCorrect?'rgba(34,197,94,.3)':'rgba(239,68,68,.25)'};border-radius:6px;padding:5px 8px;display:flex;align-items:center;gap:5px">
+      <span onclick="slotListClick(${i})" style="color:var(--text3);font-size:9px;min-width:18px;text-align:right;font-weight:700;cursor:pointer">${i+1}</span>
+      <span onclick="slotListClick(${i})" style="color:var(--text3);font-size:9px;min-width:28px;cursor:pointer">@${timeStr}</span>
+      <span onclick="slotListClick(${i})" style="font-size:9px;color:var(--text3);min-width:22px;cursor:pointer">🖼${imgNum}</span>
+      <span onclick="slotListClick(${i})" style="flex:1;cursor:pointer">${wordsHtml}</span>
+      <span style="font-size:10px;font-weight:700;${s.isCorrect?'color:var(--success)':'color:var(--danger)'}">${s.isCorrect?'✓':'✗'}</span>
+      <button onclick="toggleSlotCorrect(${i})" style="padding:2px 5px;font-size:9px;border-radius:4px;border:1px solid ${s.isCorrect?'rgba(34,197,94,.5)':'rgba(239,68,68,.5)'};background:none;color:${s.isCorrect?'var(--success)':'var(--danger)'};cursor:pointer">${s.isCorrect?'→Sai':'→Đúng'}</button>
+      <button onclick="editSlotInline(${i})" style="padding:2px 5px;font-size:9px;border-radius:4px;border:1px solid var(--border2);background:none;color:var(--text2);cursor:pointer" title="Sửa chữ">✏️</button>
+    </div>`;
+  }).join('');
+}
+
+function editSlotInline(i) {
+  const s = state.slots[i];
+  if(!s) return;
+  const row = document.getElementById('slotrow-'+i);
+  if(!row) return;
+  const currentText = s.displayWords.join(' ');
+  row.innerHTML = `
+    <span style="color:var(--text3);font-size:9px;min-width:18px;text-align:right;font-weight:700">${i+1}</span>
+    <input id="slotedit-${i}" type="text" value="${currentText}" style="flex:1;font-size:11px;padding:3px 6px;border-radius:4px;background:var(--bg4);border:1px solid var(--accent);color:var(--text)" onkeydown="if(event.key==='Enter')saveSlotEdit(${i});if(event.key==='Escape')renderFullSlotList()">
+    <button onclick="saveSlotEdit(${i})" style="padding:2px 7px;font-size:9px;border-radius:4px;border:1px solid rgba(34,197,94,.5);background:rgba(34,197,94,.1);color:var(--success);cursor:pointer">✓</button>
+    <button onclick="renderFullSlotList()" style="padding:2px 6px;font-size:9px;border-radius:4px;border:1px solid var(--border2);background:none;color:var(--text3);cursor:pointer">✕</button>`;
+  setTimeout(()=>{ const inp=document.getElementById('slotedit-'+i); if(inp){inp.focus();inp.select();} },50);
+}
+
+function saveSlotEdit(i) {
+  const inp = document.getElementById('slotedit-'+i);
+  if(!inp) return;
+  const words = inp.value.trim().split(/\s+/).filter(w=>w);
+  if(!words.length) return;
+  state.slots[i].displayWords = words;
+  state.slots[i].isCorrect = (words.join(' ') === state.slots[i].phrase);
+  renderFullSlotList();
+  renderQuickPreview(); updateStats(); renderTimeline();
+}
+
+function exportSlotsToTextarea() {
+  if(!state.slots.length) { notify('Chưa có dữ liệu!','error'); return; }
+  const text = state.slots.map(s => s.displayWords.join(' ')).join('\n');
+  document.getElementById('bulkSlotText').value = text;
+  notify('Đã tải '+state.slots.length+' đoạn lên ô chỉnh sửa!','success');
+}
+
+function importSlotsFromTextarea() {
+  const raw = document.getElementById('bulkSlotText').value.trim();
+  if(!raw) { notify('Ô chỉnh sửa đang trống!','error'); return; }
+  const lines = raw.split('\n').map(l=>l.trim()).filter(l=>l);
+  if(!lines.length) { notify('Không có dữ liệu!','error'); return; }
+  state.slots.forEach((s, i) => {
+    const line = lines[i % lines.length];
+    const words = line.split(/\s+/).filter(w=>w);
+    s.displayWords = words;
+    s.isCorrect = (words.join(' ') === s.phrase);
+  });
+  renderFullSlotList(); renderQuickPreview(); updateStats(); renderTimeline();
+  notify('Đã áp dụng '+lines.length+' dòng vào '+state.slots.length+' đoạn!','success');
+}
+
+function slotListClick(i) {
+  const s = state.slots[i];
+  if(!s) return;
+  // Seek to this slot in the preview
+  state.currentTime = s.startTime;
+  updatePlayUI();
+  // Update live text preview
+  document.getElementById('liveTextPreview').innerHTML = s.displayWords.join('<br>');
+}
+
+function toggleSlotCorrect(i) {
+  const s = state.slots[i];
+  if(!s) return;
+  s.isCorrect = !s.isCorrect;
+  if(s.isCorrect) {
+    s.displayWords = s.phrase.split(/\s+/);
+  } else {
+    s.displayWords = generateWrongWords(s.phrase.split(/\s+/));
+  }
+  renderFullSlotList();
+  renderQuickPreview();
+  updateStats();
+  renderTimeline();
+}
+
+function rerandomSlots() {
+  // Re-randomize only the wrong/correct assignment and wrong words, keep image/time structure
+  const correctPct = parseInt(document.getElementById('correctPct').value)||15;
+  const correctByCount = document.getElementById('correctByCount').checked;
+  const correctCount = parseInt(document.getElementById('correctCount').value)||5;
+  state.slots.forEach((s, i) => {
+    let isCorrect;
+    if(correctByCount) isCorrect = (i < correctCount);
+    else isCorrect = (Math.random()*100 < correctPct);
+    s.isCorrect = isCorrect;
+    s.displayWords = isCorrect ? s.phrase.split(/\s+/) : generateWrongWords(s.phrase.split(/\s+/));
+  });
+  renderFullSlotList();
+  renderQuickPreview();
+  updateStats();
+  renderTimeline();
+  notify('Đã random lại toàn bộ đoạn chữ!','success');
+}
+
+// ===================== AUDIO =====================
+function getAudioCtx() { if(!state.audioCtx)state.audioCtx=new(window.AudioContext||window.webkitAudioContext)(); return state.audioCtx; }
+function handleMusicUpload(e) {
+  const f=e.target.files[0]; if(!f)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    getAudioCtx().decodeAudioData(ev.target.result,buf=>{
+      state.musicBuffer=buf;
+      document.getElementById('musicName').textContent=f.name;
+      document.getElementById('musicDur').textContent=fmt(buf.duration);
+      document.getElementById('musicInfo').style.display='block';
+    });
+  }; reader.readAsArrayBuffer(f); e.target.value='';
+}
+function removeMusicTrack(){ state.musicBuffer=null; document.getElementById('musicInfo').style.display='none'; }
+function testSFX() {
+  const ctx2=getAudioCtx(); const type=document.getElementById('sfxType').value;
+  const buf=ctx2.createBuffer(1,ctx2.sampleRate*0.1,ctx2.sampleRate); const d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++){ const t=i/ctx2.sampleRate;
+    if(type==='tick') d[i]=Math.sin(2*Math.PI*1200*t)*Math.exp(-t*30);
+    else if(type==='pop') d[i]=Math.sin(2*Math.PI*(800-t*4000)*t)*Math.exp(-t*20);
+    else if(type==='click') d[i]=(Math.random()*2-1)*Math.exp(-t*80);
+    else d[i]=Math.sin(2*Math.PI*440*t)*Math.sin(2*Math.PI*880*t*0.5)*Math.exp(-t*10); }
+  const src=ctx2.createBufferSource(); src.buffer=buf; src.connect(ctx2.destination); src.start();
+}
+
+// ===================== PRESETS =====================
+const PRESETS = {
+  lucky:{phrases:'Tiền vào như nước\nMay mắn tới\nTài lộc đầy nhà',fontColor:'#ffd700',strokeColor:'#8B6914',strokeWidth:28},
+  money:{phrases:'Phát tài phát lộc\nTiền vào ào ào\nGiàu sang phú quý',fontColor:'#111111',strokeColor:'#ffffff',strokeWidth:30},
+  love:{phrases:'Tình yêu đến rồi\nHạnh phúc mãi mãi\nYêu thương vô bờ',fontColor:'#ff4d6d',strokeColor:'#ffffff',strokeWidth:25},
+  spin:{phrases:'Chọn trúng rồi\nMay mắn thay\nVận đỏ đến',fontColor:'#ffffff',strokeColor:'#7c3aed',strokeWidth:35},
+  meme:{phrases:'Trật lất rồi bro\nDuỗi ra thì ăn\nGiàu rồi lo gì',fontColor:'#ffffff',strokeColor:'#000000',strokeWidth:30},
+  kids:{phrases:'Bé ngoan lắm\nYêu bé lắm nha\nBé dễ thương',fontColor:'#ff6b9d',strokeColor:'#ffffff',strokeWidth:20}
+};
+function applyPreset(name) {
+  const p=PRESETS[name]; if(!p)return;
+  if(p.phrases) document.getElementById('correctPhrases').value=p.phrases;
+  if(p.fontColor){ document.getElementById('fontColor').value=p.fontColor; state.textSettings.fontColor=p.fontColor; }
+  if(p.strokeColor){ document.getElementById('strokeColor').value=p.strokeColor; state.textSettings.strokeColor=p.strokeColor; }
+  if(p.strokeWidth){ document.getElementById('strokeWidth').value=p.strokeWidth; state.textSettings.strokeWidth=p.strokeWidth; }
+  scheduleGenerate(); syncFontToState(); notify('Đã áp dụng preset!','success');
+}
+function saveCustomPreset() {
+  const name=document.getElementById('presetName').value.trim(); if(!name)return;
+  state.customPresets.push({name,settings:{...state.textSettings}});
+  document.getElementById('presetName').value='';
+  renderCustomPresets(); notify('Đã lưu preset: '+name,'success');
+}
+function renderCustomPresets() {
+  document.getElementById('customPresetList').innerHTML=state.customPresets.map((p,i)=>`
+    <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:7px;padding:6px 10px;display:flex;align-items:center;gap:8px;margin-bottom:4px">
+      <span style="flex:1;font-size:11px">${p.name}</span>
+      <button class="btn btn-sm" onclick="loadCustomPreset(${i})">Dùng</button>
+      <button class="icon-btn del" onclick="deleteCustomPreset(${i})">✕</button>
+    </div>`).join('');
+}
+function loadCustomPreset(i){ Object.assign(state.textSettings,state.customPresets[i].settings); syncFontToState(); syncStrokeToState(); notify('Đã tải preset: '+state.customPresets[i].name,'success'); }
+function deleteCustomPreset(i){ state.customPresets.splice(i,1); renderCustomPresets(); }
+
+// ===================== MOTION =====================
+function applyMotion() {
+  const m=document.getElementById('imgMotion').value;
+  state.images.forEach(img=>img.motion=m);
+  notify('Đã áp dụng chuyển động!','success');
+}
+
+// ===================== EXPORT (FIX: proper timing) =====================
+function selectExport(el, type, val) {
+  const group = el.parentElement;
+  group.querySelectorAll('.export-opt').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  state.exportSettings[type]=val;
+  updateExportSummary();
+}
+function updateExportSummary() {
+  const [w,h]=(state.exportSettings.res||'1080x1920').split('x');
+  document.getElementById('expRes').textContent=w+'×'+h;
+  document.getElementById('expFPS').textContent=state.exportSettings.fps+' FPS';
+  const qMap={low:'Thấp',medium:'Trung bình',high:'Cao'};
+  document.getElementById('expQuality').textContent=qMap[state.exportSettings.quality]||'TB';
+  document.getElementById('expDur').textContent='~'+state.totalDur.toFixed(1)+'s';
+  document.getElementById('expSegments').textContent=state.slots.length;
+  document.getElementById('expImages').textContent=state.images.length;
+}
+
+// FIX: Render using proper frame-by-frame with controlled timing + audio mix
+async function startRender() {
+  if(!state.slots.length){ notify('Không có nội dung để render!','error'); return; }
+
+  const btn=document.getElementById('renderBtn');
+  btn.disabled=true; btn.textContent='⏳ Đang render...';
+  document.getElementById('renderProgress').style.display='block';
+
+  const [rw,rh]=state.exportSettings.res.split('x').map(Number);
+  const fps=parseInt(state.exportSettings.fps)||30;
+  const qBits={low:2000000,medium:5000000,high:10000000};
+  const bitrate=qBits[state.exportSettings.quality]||5000000;
+
+  // Create offscreen canvas at full resolution
+  const offCanvas=document.createElement('canvas');
+  offCanvas.width=rw; offCanvas.height=rh;
+  const offCtx=offCanvas.getContext('2d');
+
+  // Check MediaRecorder support
+  const mimeTypes=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  let chosenMime=null;
+  for(const m of mimeTypes){ if(MediaRecorder.isTypeSupported(m)){chosenMime=m;break;} }
+  if(!chosenMime){ notify('Trình duyệt không hỗ trợ xuất video. Hãy dùng Chrome.','error'); btn.disabled=false; btn.textContent='▶ Bắt đầu render WebM'; return; }
+
+  // Pre-load all images
+  const imgCache={};
+  for(const img of state.images){
+    if(img._imgEl&&img._imgEl.complete){ imgCache[img.id]=img._imgEl; }
+    else if(img.src){
+      await new Promise(res=>{ const im=new Image(); im.onload=()=>{imgCache[img.id]=im;res();}; im.onerror=res; im.src=img.src; });
+    }
+  }
+  state.slots.forEach(slot=>{ const img=state.images[slot.imgIdx]; if(img&&imgCache[img.id]) slot._imgEl=imgCache[img.id]; });
+
+  // ---- AUDIO SETUP FOR RENDER ----
+  const videoStream = offCanvas.captureStream(fps);
+  let finalStream = videoStream;
+
+  if(state.musicBuffer) {
+    // Create a fresh AudioContext for render
+    const renderCtx = new (window.AudioContext||window.webkitAudioContext)();
+    const dest = renderCtx.createMediaStreamDestination();
+
+    const src = renderCtx.createBufferSource();
+    src.buffer = state.musicBuffer;
+    src.loop = document.getElementById('musicLoop')?.checked !== false;
+
+    const gain = renderCtx.createGain();
+    const vol = parseInt(document.getElementById('musicVol')?.value||70)/100;
+    gain.gain.value = vol;
+
+    // Fade out last 2s if enabled
+    const fadeout = document.getElementById('musicFadeout')?.checked !== false;
+    if(fadeout && state.totalDur > 2) {
+      gain.gain.setValueAtTime(vol, renderCtx.currentTime + state.totalDur - 2);
+      gain.gain.linearRampToValueAtTime(0, renderCtx.currentTime + state.totalDur);
+    }
+
+    src.connect(gain);
+    gain.connect(dest);
+    src.start(0);
+
+    // Combine video + audio tracks
+    const audioTrack = dest.stream.getAudioTracks()[0];
+    const videoTrack = videoStream.getVideoTracks()[0];
+    finalStream = new MediaStream([videoTrack, audioTrack]);
+  }
+  // ---- END AUDIO SETUP ----
+
+  const chunks=[];
+  const recorder=new MediaRecorder(finalStream,{mimeType:chosenMime,videoBitsPerSecond:bitrate});
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data);};
+
+  const totalFrames=Math.ceil(state.totalDur*fps);
+  const msPerFrame=1000/fps;
+
+  document.getElementById('renderStatus').textContent=`Đang render ${totalFrames} frames...`;
+
+  let frame=0;
+  recorder.start();
+
+  function renderNextFrame() {
+    if(frame>=totalFrames){
+      recorder.stop();
+      return;
+    }
+    const renderTime=frame/fps;
+    let slot=null;
+    for(let i=state.slots.length-1;i>=0;i--){ if(state.slots[i].startTime<=renderTime){slot=state.slots[i];break;} }
+
+    offCtx.fillStyle='#111'; offCtx.fillRect(0,0,rw,rh);
+    if(slot){
+      const progress=(renderTime-slot.startTime)/slot.slotDur;
+      const imgEl=slot._imgEl;
+      if(imgEl&&imgEl.complete&&imgEl.naturalWidth>0){
+        const sc=Math.max(rw/imgEl.width,rh/imgEl.height);
+        let sw=imgEl.width*sc,sh=imgEl.height*sc;
+        let sx=(rw-sw)/2,sy=(rh-sh)/2;
+        const mot=state.images[slot.imgIdx]?.motion||'none';
+        if(mot==='zoomin'){ const s2=1+progress*0.1; sw*=s2;sh*=s2;sx=(rw-sw)/2;sy=(rh-sh)/2; }
+        else if(mot==='zoomout'){ const s2=1.1-progress*0.1; sw*=s2;sh*=s2;sx=(rw-sw)/2;sy=(rh-sh)/2; }
+        offCtx.drawImage(imgEl,sx,sy,sw,sh);
+      }
+      drawWords(offCtx, slot.displayWords, rw, rh);
+    }
+
+    frame++;
+    const pct=frame/totalFrames;
+    document.getElementById('renderBar').style.width=(pct*100).toFixed(1)+'%';
+    document.getElementById('renderPct').textContent=(pct*100).toFixed(0)+'%';
+    document.getElementById('renderStatus').textContent=`Frame ${frame}/${totalFrames} (${(pct*100).toFixed(0)}%)`;
+
+    setTimeout(renderNextFrame, msPerFrame);
+  }
+
+  recorder.onstop=()=>{
+    const blob=new Blob(chunks,{type:'video/webm'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download=state.projectName.replace(/\s+/g,'-')+'.webm'; a.click();
+    URL.revokeObjectURL(url);
+    btn.disabled=false; btn.textContent='▶ Bắt đầu render WebM';
+    document.getElementById('renderProgress').style.display='none';
+    notify('✓ Render xong! Đã tải '+state.slots.length+' đoạn / '+state.totalDur.toFixed(1)+'s','success');
+  };
+
+  renderNextFrame();
+}
+
+// ===================== SAVE/LOAD =====================
+function saveProject() {
+  const data={v:2,projectName:state.projectName,
+    images:state.images.map(i=>({...i,_imgEl:undefined})),
+    textSettings:state.textSettings,exportSettings:state.exportSettings,
+    customPresets:state.customPresets,
+    phrases:document.getElementById('correctPhrases').value,
+    wrongPhrases:document.getElementById('wrongPhrases').value,
+    wrongManualPct:document.getElementById('wrongManualPct').value,
+    correctPct:document.getElementById('correctPct').value,
+    loopCount:document.getElementById('loopCount').value,
+    speedMin:document.getElementById('speedMin').value,
+    speedMax:document.getElementById('speedMax').value,
+    ratios:{missing:document.getElementById('r-missing').value,extra:document.getElementById('r-extra').value,
+      swap:document.getElementById('r-swap').value,similar:document.getElementById('r-similar').value,
+      blur:document.getElementById('r-blur').value,near:document.getElementById('r-near').value}
+  };
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=state.projectName+'.json'; a.click(); URL.revokeObjectURL(url);
+  notify('Đã lưu dự án!','success');
+}
+function autoSave() {
+  const now=new Date();
+  document.getElementById('autosaveStatus').innerHTML=`<span>●</span> Đã lưu ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+}
+function loadProjectFile(){ document.getElementById('loadProjectInput').click(); }
+function loadProjectData(e) {
+  const f=e.target.files[0]; if(!f)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const d=JSON.parse(ev.target.result);
+      if(d.projectName){state.projectName=d.projectName; document.getElementById('projectNameDisplay').textContent=d.projectName;}
+      if(d.images){state.images=d.images; state.images.forEach(img=>{const im=new Image();im.src=img.src;im.onload=()=>img._imgEl=im;}); renderImageList();}
+      if(d.textSettings) Object.assign(state.textSettings,d.textSettings);
+      if(d.phrases) document.getElementById('correctPhrases').value=d.phrases;
+      if(d.wrongPhrases) { document.getElementById('wrongPhrases').value=d.wrongPhrases; const wl=d.wrongPhrases.split('\n').filter(s=>s.trim()); const wc=document.getElementById('wrongPhraseCount'); if(wc) wc.textContent=wl.length+' câu sai'; }
+      if(d.wrongManualPct) { document.getElementById('wrongManualPct').value=d.wrongManualPct; updateWrongPctDisplay(); }
+      if(d.loopCount) document.getElementById('loopCount').value=d.loopCount;
+      if(d.correctPct) document.getElementById('correctPct').value=d.correctPct;
+      if(d.speedMin) document.getElementById('speedMin').value=d.speedMin;
+      if(d.speedMax) document.getElementById('speedMax').value=d.speedMax;
+      if(d.ratios){ for(const[k,v] of Object.entries(d.ratios)){const el=document.getElementById('r-'+k);if(el)el.value=v;} }
+      syncFontToState(); syncStrokeToState(); syncPosInputsFromState();
+      scheduleGenerate(); notify('Đã tải dự án: '+d.projectName,'success');
+    }catch(err){notify('Lỗi: '+err.message,'error');}
+  }; reader.readAsText(f); e.target.value='';
+}
+
+// ===================== MISC =====================
+function promptProjectName(){ const n=prompt('Tên dự án:',state.projectName); if(n&&n.trim()){state.projectName=n.trim();document.getElementById('projectNameDisplay').textContent=state.projectName;autoSave();} }
+function notify(msg,type='success'){ const el=document.createElement('div'); el.className='notif '+type; el.textContent=msg; document.body.appendChild(el); setTimeout(()=>el.remove(),2800); }
+function undoAction(){ notify('Chức năng hoàn tác đang phát triển...','error'); }
+function redoAction(){ notify('Chức năng làm lại đang phát triển...','error'); }
+function toggleFullscreen(){ const c=document.getElementById('canvasWrapper'); if(!document.fullscreenElement)c.requestFullscreen&&c.requestFullscreen(); else document.exitFullscreen&&document.exitFullscreen(); }
+
+window.addEventListener('load',()=>setTimeout(changeRatio,100));
+window.addEventListener('resize',changeRatio);
+
+// ===================== MOBILE =====================
+const isMobile = () => window.innerWidth <= 768;
+
+function mobSwitchPanel(name) {
+  // Reuse main switchPanel but also update mobile nav
+  switchPanel(name);
+  document.querySelectorAll('.mob-nav-item').forEach(n=>n.classList.remove('active'));
+  const mn = document.getElementById('mobnav-'+name);
+  if(mn) mn.classList.add('active');
+}
+
+// Show/hide mobile menu button based on screen
+function updateMobUI() {
+  const mob = isMobile();
+  const menuBtn = document.getElementById('mobMenuBtn');
+  if(menuBtn) menuBtn.style.display = mob ? 'flex' : 'none';
+}
+window.addEventListener('resize', updateMobUI);
+updateMobUI();
+
+// Mobile canvas modal — move canvas element in/out
+let _canvasOrigParent = null, _canvasOrigNext = null;
+function openMobCanvas() {
+  const modal = document.getElementById('mobCanvasModal');
+  const center = document.getElementById('mobCanvasCenter');
+  const wrapper = document.getElementById('canvasWrapper');
+  if(!_canvasOrigParent) {
+    _canvasOrigParent = wrapper.parentNode;
+    _canvasOrigNext = wrapper.nextSibling;
+  }
+  center.appendChild(wrapper);
+  modal.classList.add('open');
+  // Sync ratio select
+  const r = document.getElementById('previewRatioMob');
+  const rd = document.getElementById('previewRatio');
+  if(r && rd) r.value = rd.value;
+  changeRatio();
+  updatePlayUI();
+  // Update FAB to show playing state
+  document.getElementById('mobPreviewFab').textContent = state.playing ? '⏸' : '▶';
+}
+function closeMobCanvas() {
+  const modal = document.getElementById('mobCanvasModal');
+  const wrapper = document.getElementById('canvasWrapper');
+  if(_canvasOrigParent) {
+    if(_canvasOrigNext) _canvasOrigParent.insertBefore(wrapper, _canvasOrigNext);
+    else _canvasOrigParent.appendChild(wrapper);
+  }
+  modal.classList.remove('open');
+  if(state.playing) stopPlay();
+  changeRatio();
+}
+function changeRatioMob() {
+  const r = document.getElementById('previewRatioMob').value;
+  document.getElementById('previewRatio').value = r;
+  changeRatio();
+}
+function seekToMob(e) {
+  const tr = document.getElementById('mobProgressTrack');
+  const rc = tr.getBoundingClientRect();
+  const touch = e.touches ? e.touches[0] : e;
+  const wasPlaying = state.playing;
+  if(wasPlaying) stopMusicPlayback();
+  state.currentTime = Math.max(0,Math.min(1,(touch.clientX-rc.left)/rc.width)) * state.totalDur;
+  updatePlayUI();
+  if(wasPlaying) startMusicPlayback(state.currentTime);
+}
+// Touch drag on mob progress track
+(function(){
+  document.addEventListener('DOMContentLoaded',()=>{
+    const tr = document.getElementById('mobProgressTrack');
+    if(tr){
+      tr.addEventListener('touchstart', e=>{ e.preventDefault(); seekToMob(e); },{passive:false});
+      tr.addEventListener('touchmove', e=>{ e.preventDefault(); seekToMob(e); },{passive:false});
+    }
+  });
+})();
+
+function stopPlay() {
+  if(state.playing){ state.playing=false; stopMusicPlayback(); document.getElementById('playBtn').textContent='▶'; document.getElementById('mobPlayBtn').textContent='▶'; }
+}
+
+// Mobile action sheet
+function openMobActionSheet() {
+  document.getElementById('mobActionSheet').classList.add('open');
+}
+function closeMobActionSheet(e) {
+  if(e.target === document.getElementById('mobActionSheet')) closeMobActionSheetDirect();
+}
+function closeMobActionSheetDirect() {
+  document.getElementById('mobActionSheet').classList.remove('open');
+}
+
+function openMobMasterSheet() {
+  updateMasterUI();
+  document.getElementById('mobMasterSheet').classList.add('open');
+}
+function closeMobMasterSheet(e) {
+  if(!e || e.target === document.getElementById('mobMasterSheet') || typeof e === 'object' && e.currentTarget === e.target || typeof e.stopPropagation === 'undefined') {
+    document.getElementById('mobMasterSheet').classList.remove('open');
+  }
+}
+// Also close on backdrop click
+document.getElementById('mobMasterSheet').addEventListener('click', function(e){
+  if(e.target === this) this.classList.remove('open');
+});
+
+
+// FAB toggles play if modal open, else open modal
+document.getElementById('mobPreviewFab').onclick = function() {
+  const modal = document.getElementById('mobCanvasModal');
+  if(modal.classList.contains('open')) {
+    togglePlay();
+  } else {
+    openMobCanvas();
+  }
+};
+</script>
+</body>
+</html>
